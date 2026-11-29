@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/",
+      "destination": "/PINKORI-Web-Client.html"
+    },
+    {
       "source": "/terms",
       "destination": "/terms.html"
     },
@@ -10,3 +14,4 @@
     }
   ]
 }
+
