@@ -1133,7 +1133,23 @@ for (let i = 1; i <= 7; i++) {
     clientBackgroundCards.appendChild(card);
 }
 
-window.addEventListener("popstate", () => {
+window.addEventListener("popstate", event => {
+    const state = event.state || {};
+
+    // Account sub-pages (Messages, Friends and chat threads) are managed by the embedded app.
+    // The outer login screen must not treat those history entries as the landing page.
+    if (state.pinkoriRoute) {
+        if (!localStorage.getItem(SESSION_KEY)) showScreen("main", false);
+        return;
+    }
+
+    // Keep authenticated users inside the account. Back cannot expose login or registration.
+    if (localStorage.getItem(SESSION_KEY) && state.pinkoriScreen !== "home") {
+        showScreen("home", false);
+        history.pushState({ pinkoriScreen: "home" }, "", "#home");
+        return;
+    }
+
     const hash = location.hash;
     if (hash === "#create-choice") showScreen("create-choice", false);
     else if (hash === "#create") showScreen("create", false);
