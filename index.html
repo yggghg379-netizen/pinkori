@@ -801,6 +801,26 @@ window.addEventListener("message", event => {
 });
 
 const PINKORI_URL = "https://pinkori-cdn.vercel.app/";
+
+function loadBackgroundPng(img, filename) {
+    const imageUrl = PINKORI_URL + filename;
+    let retries = 0;
+
+    img.alt = "";
+    img.loading = "eager";
+    img.decoding = "async";
+
+    img.addEventListener("error", () => {
+        if (retries >= 3) return;
+        retries += 1;
+        // Retry temporary CDN/network failures instead of permanently removing the PNG.
+        window.setTimeout(() => {
+            img.src = imageUrl + "?retry=" + retries;
+        }, 300 * retries);
+    });
+
+    img.src = imageUrl;
+}
 const backgroundCards = document.getElementById("loginBackgroundCards");
 
 if (backgroundCards) {
@@ -809,13 +829,7 @@ if (backgroundCards) {
         card.className = "bg-card";
 
         const img = document.createElement("img");
-        img.src = PINKORI_URL + "lobi" + i + ".png";
-        img.alt = "";
-        img.loading = "lazy";
-
-        img.addEventListener("error", () => {
-            img.remove();
-        }, { once: true });
+        loadBackgroundPng(img, "lobi" + i + ".png");
 
         card.appendChild(img);
         backgroundCards.appendChild(card);
@@ -1129,10 +1143,7 @@ for (let i = 1; i <= 7; i++) {
     const card = document.createElement("div");
     card.className = "bg-card";
     const img = document.createElement("img");
-    img.src = PINKORI_URL + "lobi" + i + ".png";
-    img.alt = "";
-    img.loading = "lazy";
-    img.addEventListener("error", () => img.remove(), { once:true });
+    loadBackgroundPng(img, "lobi" + i + ".png");
     card.appendChild(img);
     clientBackgroundCards.appendChild(card);
 }
