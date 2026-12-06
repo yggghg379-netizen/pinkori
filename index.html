@@ -811,9 +811,12 @@ function loadBackgroundPng(img, filename) {
     img.decoding = "async";
 
     img.addEventListener("error", () => {
-        if (retries >= 3) return;
+        if (retries >= 3) {
+            img.removeAttribute("src");
+            img.style.display = "none";
+            return;
+        }
         retries += 1;
-        // Retry temporary CDN/network failures instead of permanently removing the PNG.
         window.setTimeout(() => {
             img.src = imageUrl + "?retry=" + retries;
         }, 300 * retries);
@@ -842,26 +845,25 @@ function showScreen(screen, updateHistory = true) {
     const createChoiceScreen = document.getElementById("createChoiceScreen");
     const mainScreen = document.getElementById("clientMainScreen");
     const homeFrameScreen = document.getElementById("homeFrameScreen");
-    if (!loginScreen || !createScreen || !createChoiceScreen || !mainScreen || !homeFrameScreen) return;
 
-    loginScreen.classList.add("screen-hidden");
-    createScreen.classList.add("screen-hidden");
-    createChoiceScreen.classList.add("screen-hidden");
-    homeFrameScreen.classList.remove("active");
-    mainScreen.classList.remove("active");
+    [loginScreen, createScreen, createChoiceScreen].forEach(element => {
+        if (element) element.classList.add("screen-hidden");
+    });
+    if (homeFrameScreen) homeFrameScreen.classList.remove("active");
+    if (mainScreen) mainScreen.classList.remove("active");
 
     if (screen === "create-choice") {
-        createChoiceScreen.classList.remove("screen-hidden");
+        if (createChoiceScreen) createChoiceScreen.classList.remove("screen-hidden");
         if (updateHistory) history.pushState({ pinkoriScreen: "create-choice" }, "", "#create-choice");
     } else if (screen === "create") {
-        createScreen.classList.remove("screen-hidden");
+        if (createScreen) createScreen.classList.remove("screen-hidden");
         if (updateHistory) history.pushState({ pinkoriScreen: "create" }, "", "#create");
     } else if (screen === "login") {
-        loginScreen.classList.remove("screen-hidden");
+        if (loginScreen) loginScreen.classList.remove("screen-hidden");
         if (updateHistory) history.pushState({ pinkoriScreen: "login" }, "", "#login");
     } else if (screen === "cabinet" || screen === "home") {
         loadHomeApp();
-        homeFrameScreen.classList.add("active");
+        if (homeFrameScreen) homeFrameScreen.classList.add("active");
         if (updateHistory) history.pushState({ pinkoriScreen: "home" }, "", "#home");
     } else {
         mainScreen.classList.add("active");
@@ -958,7 +960,6 @@ genderButtons.forEach((button, index) => {
 });
 
 function openCabinet(username, updateHistory = true) {
-    loadHomeApp();
     showScreen("home", updateHistory);
 }
 
