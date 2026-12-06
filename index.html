@@ -1184,11 +1184,16 @@ async function redeemDiscordCode(code) {
             const result = await response.json();
             if (response.ok) return result;
             const error = new Error(result.error || "Discord sign-in could not be completed.");
-            if (response.status < 500) throw error;
+            if (response.status < 500) {
+                error.permanent = true;
+                throw error;
+            }
             lastError = error;
         } catch (error) {
-            lastError = error;
-            if (error instanceof SyntaxError) lastError = new Error("PINKORI ID returned an invalid response.");
+            if (error.permanent) throw error;
+            lastError = error instanceof SyntaxError
+                ? new Error("PINKORI ID returned an invalid response.")
+                : error;
         }
         if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
     }
