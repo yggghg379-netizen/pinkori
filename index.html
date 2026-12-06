@@ -860,11 +860,17 @@ function showScreen(screen, updateHistory = true) {
         if (loginScreen) loginScreen.classList.remove("screen-hidden");
         if (updateHistory) history.pushState({ pinkoriScreen: "login" }, "", "#login");
     } else if (screen === "cabinet" || screen === "home") {
-        loadHomeApp();
+        // Show the authenticated home screen first. A failure while decoding or
+        // mounting the embedded app must never leave the user on the registration screen.
         if (homeFrameScreen) homeFrameScreen.classList.add("active");
+        try {
+            loadHomeApp();
+        } catch (error) {
+            console.error("PINKORI home app initialization failed:", error);
+        }
         if (updateHistory) history.pushState({ pinkoriScreen: "home" }, "", "#home");
     } else {
-        mainScreen.classList.add("active");
+        if (mainScreen) mainScreen.classList.add("active");
         if (updateHistory) history.pushState({ pinkoriScreen: "main" }, "", location.pathname);
     }
 }
