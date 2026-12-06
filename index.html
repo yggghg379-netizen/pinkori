@@ -560,7 +560,7 @@
 .client-main-screen.active { display:flex; }
 .client-main-screen .bg-cards { position:absolute; inset:0; z-index:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:10px; padding:10px 10px 250px; overflow:hidden; opacity:.4; pointer-events:none; }
 .client-main-screen .bg-card { width:100%; aspect-ratio:1/1; overflow:hidden; display:flex; align-items:center; justify-content:center; border:1px solid rgba(255,255,255,.08); border-radius:12px; background:#242424; box-shadow:0 4px 10px rgba(0,0,0,.3); }
-.client-main-screen .bg-card img { display:block; width:100%; height:100%; object-fit:cover; }
+.client-main-screen .bg-card { background-position:center; background-size:cover; background-repeat:no-repeat; }
 .client-logo-container { position:relative; z-index:5; width:100%; padding:clamp(70px,15vh,150px) 16px 0; text-align:center; pointer-events:none; }
 .client-logo { color:#fff; font-size:clamp(48px,10vw,80px); font-weight:900; letter-spacing:2px; text-shadow:0 4px 10px rgba(0,0,0,.5); -webkit-text-stroke:2px #121212; }
 .client-bottom-panel { position:relative; z-index:10; display:flex; flex-direction:column; align-items:center; width:min(100%,440px); margin-top:auto; padding:20px 20px max(34px,env(safe-area-inset-bottom)); }
@@ -802,27 +802,28 @@ window.addEventListener("message", event => {
 
 const PINKORI_URL = "https://pinkori-cdn.vercel.app/";
 
-function loadBackgroundPng(img, filename) {
+function loadBackgroundPng(card, filename) {
     const imageUrl = PINKORI_URL + filename;
     let retries = 0;
+    const probe = new Image();
 
-    img.alt = "";
-    img.loading = "eager";
-    img.decoding = "async";
-
-    img.addEventListener("error", () => {
+    probe.onload = () => {
+        card.style.backgroundImage = 'url("' + imageUrl + '")';
+        card.classList.add("bg-card-loaded");
+    };
+    probe.onerror = () => {
         if (retries >= 3) {
-            img.removeAttribute("src");
-            img.style.display = "none";
+            card.classList.remove("bg-card-loaded");
+            card.style.backgroundImage = "none";
             return;
         }
         retries += 1;
         window.setTimeout(() => {
-            img.src = imageUrl + "?retry=" + retries;
-        }, 300 * retries);
-    });
-
-    img.src = imageUrl;
+            probe.src = imageUrl + "?retry=" + retries;
+        }, 400 * retries);
+    };
+    probe.decoding = "async";
+    probe.src = imageUrl;
 }
 const backgroundCards = document.getElementById("loginBackgroundCards");
 
@@ -831,10 +832,7 @@ if (backgroundCards) {
         const card = document.createElement("div");
         card.className = "bg-card";
 
-        const img = document.createElement("img");
-        loadBackgroundPng(img, "lobi" + i + ".png");
-
-        card.appendChild(img);
+        loadBackgroundPng(card, "lobi" + i + ".png");
         backgroundCards.appendChild(card);
     }
 }
@@ -1143,9 +1141,7 @@ const clientBackgroundCards = document.getElementById("clientBackgroundCards");
 for (let i = 1; i <= 7; i++) {
     const card = document.createElement("div");
     card.className = "bg-card";
-    const img = document.createElement("img");
-    loadBackgroundPng(img, "lobi" + i + ".png");
-    card.appendChild(img);
+    loadBackgroundPng(card, "lobi" + i + ".png");
     clientBackgroundCards.appendChild(card);
 }
 
