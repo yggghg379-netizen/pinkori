@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms of Use and Rules — Pinkori ID</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Terms of Use — PINKORI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --rbx-bg: #111214;
@@ -257,87 +257,103 @@
   </style>
 </head>
 <body>
-
   <nav class="navbar">
     <div class="nav-left">
       <a href="/" class="logo">
         <div class="logo-icon"></div>
-        <span>PINKORI ID</span>
+        <span>PINKORI</span>
       </a>
-      <div class="nav-links">
-        <a href="/terms" class="nav-link active">Terms and Conditions</a>
-        <a href="/privacy" class="nav-link">Privacy</a>
+      <div class="nav-links" role="tablist" aria-label="Разделы правил">
+        <a href="#user" class="nav-link active" role="tab" aria-selected="true" data-tab="user">User Terms</a>
+        <a href="#creator" class="nav-link" role="tab" aria-selected="false" data-tab="creator">Creator Terms</a>
+        <a href="#community" class="nav-link" role="tab" aria-selected="false" data-tab="community">Community Standards</a>
+        <a href="#privacy" class="nav-link" role="tab" aria-selected="false" data-tab="privacy">Privacy &amp; Cookie Policy</a>
       </div>
     </div>
   </nav>
 
   <main class="container">
     <div class="header-card">
-      <span class="badge">Pinkori Documentation</span>
-      <h1>Terms of Use and Game Rules</h1>
-      <div class="updated">Last updated: November 26, 2026 • Domain: pinkori-id.vercel.app</div>
+      <span class="badge">PINKORI Documentation</span>
+      <h1>Правила PINKORI</h1>
+      <div class="updated">Условия использования платформы и правила сообщества</div>
     </div>
 
-    <div class="section-card">
-      <h2><span class="section-num">1</span> General Provisions</h2>
-      <p>The <strong>Pinkori ID</strong> service (<code>pinkori-id.vercel.app</code>) provides a unified system for registration, sign-in, and account management across games and services in the <strong>Pinkori</strong> project. By creating an account, linking Discord, or launching a game, you agree to these rules.</p>
-    </div>
-
-    <div class="section-card">
-      <h2><span class="section-num">2</span> Accounts and Discord Linking</h2>
+    <section id="user" class="section-card tab-panel" role="tabpanel">
+      <h2><span class="section-num">1</span> User Terms — базовые правила для игроков и владельцев аккаунтов</h2>
       <ul>
-        <li>Users are responsible for the security of their accounts and the confidentiality of their sign-in credentials.</li>
-        <li>Transferring, selling, or trading accounts between players is strictly prohibited.</li>
-        <li>Linking a <strong>Discord</strong> profile through OAuth2 is optional and is used for faster sign-in and avatar/username synchronization. You can unlink your account at any time in your profile settings or through Discord.</li>
+        <li>Регистрация аккаунта разрешена минимум с 5 лет; пользователям младше 18 лет требуется согласие родителя или опекуна.</li>
+        <li>Владелец аккаунта отвечает за безопасность пароля, привязку почты и все действия в профиле.</li>
+        <li>Запрещено продавать, передавать аккаунты или использовать сторонние программы и читы.</li>
+        <li>Виртуальная валюта Pibux и цифровые предметы по умолчанию не подлежат возврату, кроме случаев, предусмотренных законом.</li>
+        <li>Администрация вправе ограничивать доступ к функциям или блокировать аккаунт при нарушении правил.</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="section-card">
-      <h2><span class="section-num">3</span> Game and Community Conduct</h2>
-      <p>The following activities are prohibited in Pinkori games, the launcher, and on its servers:</p>
+    <section id="creator" class="section-card tab-panel" role="tabpanel" hidden>
+      <h2><span class="section-num">2</span> Creator Terms — условия для разработчиков игр, предметов и другого контента</h2>
       <ul>
-        <li>Using offensive, obscene, or provocative usernames, avatars, or statuses.</li>
-        <li>Impersonating project developers, moderators, or administrators.</li>
-        <li>Harassing other players, provoking conflicts, spamming chat, or advertising third-party projects without approval.</li>
-        <li>Sharing malicious links, other players' personal information (doxxing), or prohibited content.</li>
+        <li>Авторские права на созданный контент сохраняются за разработчиком, но PINKORI получает лицензию на его показ, размещение и использование в рамках работы платформы.</li>
+        <li>Весь публикуемый контент (игры, модели, изображения, аудио и другие материалы) должен быть оригинальным или использоваться с законного разрешения правообладателя.</li>
+        <li>Монетизация и возможные выплаты разработчикам регулируются отдельными условиями программы выплат, если такая программа доступна.</li>
+        <li>PINKORI может удалить любой контент или ограничить доступ к инструментам разработки при нарушении правил платформы или применимого законодательства.</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="section-card">
-      <h2><span class="section-num">4</span> Fair Play and Technical Restrictions</h2>
+    <section id="community" class="section-card tab-panel" role="tabpanel" hidden>
+      <h2><span class="section-num">3</span> PINKORI Community Standards — нормы поведения, безопасности и запреты</h2>
       <ul>
-        <li>Using cheats, injectors, third-party software, auto-clickers, exploits, or bugs to gain an unfair advantage is strictly prohibited.</li>
-        <li>Attempts to hack, launch DDoS attacks, create registration spam, or interfere with the servers or API of <code>pinkori-id.vercel.app</code> are prohibited.</li>
-        <li>If a player discovers a vulnerability or bug, they must report it to the administrators rather than exploit it for personal gain.</li>
+        <li>Запрещены буллинг, оскорбления, дискриминация, угрозы и преследование других игроков.</li>
+        <li>Строго запрещён контент для взрослых, чрезмерное насилие, экстремизм, опасные челленджи и вовлечение несовершеннолетних в небезопасные действия.</li>
+        <li>Запрещены мошенничество, фишинг, обман при обмене предметами и сделки вне официальных систем PINKORI.</li>
+        <li>Запрещены спам, реклама сторонних ресурсов без разрешения и попытки обхода фильтров чата или модерации.</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="section-card">
-      <h2><span class="section-num">5</span> In-Game Economy and Items</h2>
+    <section id="privacy" class="section-card tab-panel" role="tabpanel" hidden>
+      <h2><span class="section-num">4</span> Privacy &amp; Cookie Policy — защита данных и файлы cookie</h2>
       <ul>
-        <li>In-game currency, items, and progress are part of the gameplay and have no real-world monetary value.</li>
-        <li>Players are prohibited from buying or selling in-game items or currency for real money.</li>
-        <li>The administrators reserve the right to adjust game balance, update mechanics, or reset the in-game economy when necessary for the development of the project.</li>
+        <li>PINKORI может собирать технические данные, информацию об устройстве, историю активности и данные, необходимые для безопасности аккаунта и работы сервиса.</li>
+        <li>Файлы cookie и аналогичные технологии могут использоваться для сохранения входа в аккаунт, настроек интерфейса, аналитики и защиты от взломов.</li>
+        <li>Для несовершеннолетних пользователей применяются меры защиты конфиденциальности и доступные родительские ограничения.</li>
+        <li>Пользователь или его родитель/опекун может обратиться с запросом на доступ к данным, их исправление или удаление через доступные настройки или поддержку PINKORI.</li>
       </ul>
-    </div>
-
-    <div class="section-card">
-      <h2><span class="section-num">6</span> Violations and Penalties</h2>
-      <ul>
-        <li>For rule violations, the administrators may issue a warning, restrict chat access, reset game progress, or suspend an account temporarily or permanently.</li>
-        <li>The service and games are provided "as is." The administrators are not responsible for temporary technical failures or loss of access caused by the user.</li>
-      </ul>
-    </div>
+    </section>
   </main>
 
   <footer class="footer">
     <div class="footer-links">
-      <a href="/">Sign In</a>
+      <a href="/">PINKORI</a>
       <a href="/terms">Terms of Use</a>
-      <a href="/privacy">Privacy Policy</a>
     </div>
-    <div>© 2026 Pinkori Project. All rights reserved.</div>
+    <div>© 2026 PINKORI Project. All rights reserved.</div>
   </footer>
 
+  <script>
+    const tabs = document.querySelectorAll("[data-tab]");
+    const panels = document.querySelectorAll(".tab-panel");
+
+    function openTab(tabId) {
+      panels.forEach(panel => {
+        panel.hidden = panel.id !== tabId;
+      });
+      tabs.forEach(tab => {
+        const active = tab.dataset.tab === tabId;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", event => {
+        event.preventDefault();
+        openTab(tab.dataset.tab);
+        history.replaceState(null, "", "#"+tab.dataset.tab);
+      });
+    });
+
+    const initialTab = location.hash.slice(1);
+    if ([...tabs].some(tab => tab.dataset.tab === initialTab)) openTab(initialTab);
+  </script>
 </body>
 </html>
