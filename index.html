@@ -1186,7 +1186,13 @@ async function redeemDiscordCode(code) {
             });
             const result = await response.json();
             if (response.ok) return result;
-            const error = new Error(result.error || "Discord sign-in could not be completed.");
+            const statusMessage = response.status === 404
+                ? "The registration server is temporarily closed for maintenance."
+                : response.status === 403
+                    ? "Discord registration is not available in your region."
+                    : (result.error || "Discord sign-in could not be completed.");
+            const error = new Error(statusMessage);
+            error.status = response.status;
             if (response.status < 500) {
                 error.permanent = true;
                 throw error;
