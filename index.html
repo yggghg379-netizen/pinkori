@@ -874,6 +874,12 @@ if (backgroundCards) {
 }
 
 function showScreen(screen, updateHistory = true) {
+    if (localStorage.getItem("pinkoriBanLocked") === "1") {
+        const ban = readPinkoriBanCache();
+        if (ban) showPinkoriBanScreen(ban, false, false);
+        else showPinkoriBanScreen(null, false, true);
+        return;
+    }
     const loginScreen = document.getElementById("loginScreen");
     const createScreen = document.getElementById("createScreen");
     const createChoiceScreen = document.getElementById("createChoiceScreen");
@@ -1004,6 +1010,12 @@ function openCabinet(username, updateHistory = true) {
 }
 
 createAccountButton.addEventListener("click", () => {
+    if (localStorage.getItem("pinkoriBanLocked") === "1") {
+        const ban = readPinkoriBanCache();
+        if (ban) showPinkoriBanScreen(ban, false, false);
+        else showPinkoriBanScreen(null, false, true);
+        return;
+    }
     validateCreateAccount();
     if (createAccountButton.disabled) return;
     const username = createUsernameInput.value.trim();
@@ -1121,6 +1133,18 @@ document.getElementById("pinkoriBanRetry")?.addEventListener("click",()=>{const 
 
 async function restoreSession() {
     const authMethod = localStorage.getItem(AUTH_METHOD_KEY);
+    if (localStorage.getItem("pinkoriBanLocked") === "1") {
+        const token = localStorage.getItem("pinkoriApiToken");
+        if (token) {
+            const allowed = await verifyPinkoriBan(token);
+            if (!allowed) return true;
+        } else {
+            const ban = readPinkoriBanCache();
+            if (ban) showPinkoriBanScreen(ban, false, false);
+            else showPinkoriBanScreen(null, false, true);
+            return true;
+        }
+    }
     if (authMethod === "discord") {
         let discordAccount = null;
         try { discordAccount = JSON.parse(localStorage.getItem("pinkoriDiscordAccount") || "null"); } catch (_) {}
