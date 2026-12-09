@@ -1266,6 +1266,7 @@ async function redeemDiscordCode(code) {
                     : (result.error || "Discord sign-in could not be completed.");
             const error = new Error(statusMessage);
             error.status = response.status;
+            if (result.code === "ACCOUNT_BANNED") { error.code = result.code; error.ban = result.ban; }
             if (response.status < 500) {
                 error.permanent = true;
                 throw error;
@@ -1310,6 +1311,7 @@ async function completeDiscordHandoff() {
         openCabinet(result.account.username);
         return true;
     } catch (error) {
+        if (error.code === "ACCOUNT_BANNED") { showPinkoriBanScreen(error.ban, false, false); return false; }
         console.error("PINKORI Discord handoff failed:", error);
         if (message) message.textContent = error.message || "Could not connect your Discord account. Please try again.";
         return false;
