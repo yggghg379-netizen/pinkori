@@ -1277,7 +1277,7 @@ async function startDiscordLink() {
         window.location.assign(result.authorizeUrl);
     } catch (error) {
         console.error("PINKORI Discord authorization start failed:", error);
-        if (message) message.textContent = "Не удалось подключиться к серверу регистрации. Проверьте соединение и попробуйте снова.";
+        if (message) message.textContent = "Unable to connect to the registration server. Please check your connection and try again.";
     } finally {
         if (button) button.disabled = false;
     }
