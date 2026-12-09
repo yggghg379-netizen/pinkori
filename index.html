@@ -597,6 +597,33 @@
     transition: none !important;
     opacity: 1;
 }
+
+
+/* Keep the background PNG tiles locked in place when switching screens. */
+#clientBackgroundCards,
+#loginBackgroundCards {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    transform: none !important;
+}
+#clientBackgroundCards .bg-card,
+#loginBackgroundCards .bg-card,
+#clientBackgroundCards .bg-card img,
+#loginBackgroundCards .bg-card img {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+}
+#clientBackgroundCards .bg-card,
+#loginBackgroundCards .bg-card {
+    background-position: center center !important;
+    background-attachment: scroll !important;
+}
+
 </style>
 </head>
 <body>
