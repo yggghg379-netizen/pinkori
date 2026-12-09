@@ -589,6 +589,14 @@
     
 /* Globally hide close X controls in the PINKORI client. */
 .close-btn, #pinkoriJoinClose { display: none !important; }
+
+/* Keep image cards visually stable; no loading-like pulsing or fading. */
+.bg-card,
+.client-main-screen .bg-card {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1;
+}
 </style>
 </head>
 <body>
