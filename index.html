@@ -1055,6 +1055,7 @@ document.getElementById("loginForm").addEventListener("submit", event => {
 
 
 function showPinkoriBanScreen(ban,checking,failed){
+ if(ban&&!checking&&!failed){try{localStorage.setItem("pinkoriModerationBanCache",JSON.stringify(ban));localStorage.setItem("pinkoriBanLocked","1");}catch(_){}}
  const screen=document.getElementById("pinkoriBanScreen");if(!screen)return;screen.style.display="flex";
  const get=id=>document.getElementById(id);
  get("pinkoriBanTitle").textContent=checking?"Checking account status":failed?"Unable to verify account status":ban?.duration==="permanent"?"Account suspended permanently":"Account suspended";
