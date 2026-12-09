@@ -1243,8 +1243,44 @@ async function completeDiscordHandoff() {
     }
 }
 
-function startDiscordLink() {
-    window.location.assign("https://pinkori-id.vercel.app/?flow=discord&client=web");
+async function startDiscordLink() {
+    const message = document.getElementById("discordLinkMessage");
+    const button = document.querySelector('button[onclick="startDiscordLink()"]');
+    if (button) button.disabled = true;
+    if (message) message.textContent = "Подключение к серверу регистрации...";
+
+    try {
+        const response = await fetch(
+            "https://pinkori-id.vercel.app/api/discord/authorize?client=web&format=json",
+            { method: "GET", cache: "no-store", headers: { "Accept": "application/json" } }
+        );
+
+        if (response.status === 404) {
+            if (message) message.textContent = "Сервер регистрации закрыт на техническое обслуживание.";
+            return;
+        }
+        if (response.status === 403) {
+            if (message) message.textContent = "Регистрация этим способом недоступна в вашем регионе.";
+            return;
+        }
+
+        let result = {};
+        try { result = await response.json(); } catch (_) {}
+        if (!response.ok) {
+            if (message) message.textContent = result.error || "Не удалось запустить регистрацию. Попробуйте позже.";
+            return;
+        }
+        if (!result.authorizeUrl) {
+            if (message) message.textContent = "Сервер регистрации вернул некорректный ответ.";
+            return;
+        }
+        window.location.assign(result.authorizeUrl);
+    } catch (error) {
+        console.error("PINKORI Discord authorization start failed:", error);
+        if (message) message.textContent = "Не удалось подключиться к серверу регистрации. Проверьте соединение и попробуйте снова.";
+    } finally {
+        if (button) button.disabled = false;
+    }
 }
 
 if (new URLSearchParams(window.location.search).has("discord_code")) {
