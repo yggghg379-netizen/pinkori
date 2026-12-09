@@ -1097,33 +1097,31 @@ function startPinkoriBanMonitor(token){
 
 document.getElementById("pinkoriBanRetry")?.addEventListener("click",()=>{const token=localStorage.getItem("pinkoriApiToken");if(token)verifyPinkoriBan(token);});
 
-function restoreSession() {
+async function restoreSession() {
     const authMethod = localStorage.getItem(AUTH_METHOD_KEY);
     if (authMethod === "discord") {
-        try {
-            const discordAccount = JSON.parse(localStorage.getItem("pinkoriDiscordAccount") || "null");
-            if (discordAccount && discordAccount.username) {
-                const moderationToken=localStorage.getItem("pinkoriApiToken");
-                if(!moderationToken){localStorage.removeItem(SESSION_KEY);localStorage.removeItem(AUTH_METHOD_KEY);localStorage.removeItem("pinkoriDiscordAccount");return false;}
-                verifyPinkoriBan(moderationToken);
-                localStorage.setItem(SESSION_KEY, discordAccount.username);
-                openCabinet(discordAccount.username, false);
-                return true;
-            }
-        } catch (_) {}
-        localStorage.removeItem(SESSION_KEY);
-        localStorage.removeItem(AUTH_METHOD_KEY);
-        localStorage.removeItem("pinkoriDiscordAccount");
-        return false;
+        let discordAccount = null;
+        try { discordAccount = JSON.parse(localStorage.getItem("pinkoriDiscordAccount") || "null"); } catch (_) {}
+        if (!discordAccount || !discordAccount.username) {
+            localStorage.removeItem(SESSION_KEY);localStorage.removeItem(AUTH_METHOD_KEY);localStorage.removeItem("pinkoriDiscordAccount");
+            return false;
+        }
+        const moderationToken=localStorage.getItem("pinkoriApiToken");
+        if(!moderationToken){
+            localStorage.removeItem(SESSION_KEY);localStorage.removeItem(AUTH_METHOD_KEY);localStorage.removeItem("pinkoriDiscordAccount");
+            return false;
+        }
+        // Do not open the cabinet until the server has explicitly allowed the account.
+        const allowed = await verifyPinkoriBan(moderationToken);
+        if (!allowed) return true; // The moderation/error/login screen already owns the UI.
+        localStorage.setItem(SESSION_KEY, discordAccount.username);
+        openCabinet(discordAccount.username, false);
+        return true;
     }
-
     const username = localStorage.getItem(SESSION_KEY);
     if (!username) return false;
     const account = getAccounts()[username.toLowerCase()];
-    if (!account) {
-        localStorage.removeItem(SESSION_KEY);
-        return false;
-    }
+    if (!account) { localStorage.removeItem(SESSION_KEY); return false; }
     if (!authMethod) localStorage.setItem(AUTH_METHOD_KEY, "account");
     openCabinet(account.username, false);
     return true;
@@ -1255,7 +1253,7 @@ window.addEventListener("popstate", event => {
     if (hash === "#create-choice") showScreen("create-choice", false);
     else if (hash === "#create") showScreen("create", false);
     else if (hash === "#login") showScreen("login", false);
-    else if (hash === "#home" || hash === "#cabinet") { if (!restoreSession()) showScreen("main", false); }
+    else if (hash === "#home" || hash === "#cabinet") { restoreSession().then(restored => { if (!restored) showScreen("main", false); }).catch(error => { console.error("PINKORI session restore failed:", error); showPinkoriBanScreen(null,false,true); }); }
     else showScreen("main", false);
 });
 async function redeemDiscordCode(code) {
@@ -1314,7 +1312,7 @@ async function completeDiscordHandoff() {
         }
 
         localStorage.setItem("pinkoriDiscordAccount", JSON.stringify(result.account));
-        if (result.accessToken) { localStorage.setItem("pinkoriApiToken", result.accessToken); startPinkoriBanMonitor(result.accessToken); }
+        if (result.accessToken) { localStorage.setItem("pinkoriApiToken", result.accessToken); const moderationAllowed = await verifyPinkoriBan(result.accessToken); if (!moderationAllowed) return false; }
         localStorage.setItem(SESSION_KEY, result.account.username);
         localStorage.setItem(AUTH_METHOD_KEY, "discord");
         if (message) message.textContent = "Discord account linked. Opening PINKORI...";
@@ -1370,8 +1368,8 @@ async function startDiscordLink() {
 
 if (new URLSearchParams(window.location.search).has("discord_code")) {
     completeDiscordHandoff();
-} else if (!restoreSession()) {
-    showScreen("main", false);
+} else {
+    restoreSession().then(restored => { if (!restored) showScreen("main", false); }).catch(error => { console.error("PINKORI session restore failed:", error); showPinkoriBanScreen(null,false,true); });
 }
 </script>
 </body>
