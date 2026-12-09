@@ -1060,7 +1060,7 @@ function showPinkoriBanScreen(ban,checking,failed){
  document.getElementById("pinkoriBanDescription").textContent=checking?"Please wait while your account status is verified.":failed?"PINKORI could not verify your account. Access is paused until the server can confirm your status.":"Your PINKORI account has been suspended and you cannot access this service.";
  const reason=document.getElementById("pinkoriBanReason");reason.style.display=ban&&!checking&&!failed?"block":"none";reason.textContent=ban?"Reason: "+(ban.reason||"No reason provided."):"";
  document.getElementById("pinkoriBanExpiry").textContent=ban&&!checking&&!failed?(ban.expiresAt?"Ban expires: "+new Date(ban.expiresAt).toLocaleString():"This ban has no expiration date."):"";
- document.getElementById("pinkoriBanRetry").style.display=failed?"inline-block":"none";
+ document.getElementById("pinkoriBanRetry").style.display=(failed||ban)?"inline-block":"none";document.getElementById("pinkoriBanRetry").textContent="Check Again";
 }
 function hidePinkoriBanScreen(){const e=document.getElementById("pinkoriBanScreen");if(e)e.style.display="none";}
 async function verifyPinkoriBan(token){
