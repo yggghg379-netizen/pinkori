@@ -624,9 +624,10 @@
     background-attachment: scroll !important;
 }
 
-</style>
+#pinkoriBanScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:#090a0d;color:#f2f3f6;font-family:Segoe UI,Tahoma,Arial,sans-serif}#pinkoriBanScreen .ban-card{width:min(560px,100%);padding:34px;background:#15181f;border:1px solid #303744;border-radius:16px;text-align:center;box-shadow:0 24px 80px #0009}#pinkoriBanScreen h1{font-size:28px;margin:0 0 12px;color:#f1f2f5}#pinkoriBanScreen p{color:#aab1bd;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}#pinkoriBanScreen .ban-label{font-size:11px;letter-spacing:.16em;color:#e77b84;margin-bottom:12px}#pinkoriBanScreen .ban-reason{margin-top:20px;padding:14px;background:#0e1117;border:1px solid #303744;border-radius:10px;text-align:left;color:#e4e7ed}#pinkoriBanScreen button{margin-top:18px;padding:10px 18px;border:1px solid #394354;border-radius:8px;background:#242b37;color:#fff;cursor:pointer}</style>
 </head>
 <body>
+<div id="pinkoriBanScreen" role="dialog" aria-modal="true"><div class="ban-card"><div class="ban-label">PINKORI ACCOUNT MODERATION</div><h1 id="pinkoriBanTitle">Checking account status</h1><p id="pinkoriBanDescription">Please wait while your account status is verified.</p><div class="ban-reason" id="pinkoriBanReason" style="display:none"></div><p id="pinkoriBanExpiry"></p><button id="pinkoriBanRetry" type="button" style="display:none">Retry</button></div></div>
     <main class="client-main-screen active" id="clientMainScreen">
         <div class="bg-cards" id="clientBackgroundCards" aria-hidden="true"></div>
         <div class="client-logo-container"><div class="client-logo">PINKORI</div></div>
@@ -1052,12 +1053,35 @@ document.getElementById("loginForm").addEventListener("submit", event => {
 });
 
 
+
+function showPinkoriBanScreen(ban,checking,failed){
+ const screen=document.getElementById("pinkoriBanScreen");if(!screen)return;screen.style.display="flex";
+ document.getElementById("pinkoriBanTitle").textContent=checking?"Checking account status":failed?"Unable to verify account status":"Account Banned";
+ document.getElementById("pinkoriBanDescription").textContent=checking?"Please wait while your account status is verified.":failed?"PINKORI could not verify your account. Access is paused until the server can confirm your status.":"Your PINKORI account has been suspended and you cannot access this service.";
+ const reason=document.getElementById("pinkoriBanReason");reason.style.display=ban&&!checking&&!failed?"block":"none";reason.textContent=ban?"Reason: "+(ban.reason||"No reason provided."):"";
+ document.getElementById("pinkoriBanExpiry").textContent=ban&&!checking&&!failed?(ban.expiresAt?"Ban expires: "+new Date(ban.expiresAt).toLocaleString():"This ban has no expiration date."):"";
+ document.getElementById("pinkoriBanRetry").style.display=failed?"inline-block":"none";
+}
+function hidePinkoriBanScreen(){const e=document.getElementById("pinkoriBanScreen");if(e)e.style.display="none";}
+async function verifyPinkoriBan(token){
+ showPinkoriBanScreen(null,true,false);
+ try{const response=await fetch("https://pinkori-id.vercel.app/api/moderation/status",{method:"GET",cache:"no-store",headers:{Authorization:"Bearer "+token}});const result=await response.json().catch(()=>({}));
+ if(response.status===401){["pinkoriSession","pinkoriAuthMethod","pinkoriDiscordAccount","pinkoriApiToken"].forEach(k=>localStorage.removeItem(k));hidePinkoriBanScreen();if(typeof showScreen==="function")showScreen("main",false);return false;}
+ if(!response.ok)throw new Error(result.error||"Status check failed");
+ if(result.banned){showPinkoriBanScreen(result.ban,false,false);return false;}hidePinkoriBanScreen();return true;
+ }catch(error){console.error("PINKORI moderation check failed:",error);showPinkoriBanScreen(null,false,true);return false;}
+}
+document.getElementById("pinkoriBanRetry")?.addEventListener("click",()=>{const token=localStorage.getItem("pinkoriApiToken");if(token)verifyPinkoriBan(token);});
+
 function restoreSession() {
     const authMethod = localStorage.getItem(AUTH_METHOD_KEY);
     if (authMethod === "discord") {
         try {
             const discordAccount = JSON.parse(localStorage.getItem("pinkoriDiscordAccount") || "null");
             if (discordAccount && discordAccount.username) {
+                const moderationToken=localStorage.getItem("pinkoriApiToken");
+                if(!moderationToken){localStorage.removeItem(SESSION_KEY);localStorage.removeItem(AUTH_METHOD_KEY);localStorage.removeItem("pinkoriDiscordAccount");return false;}
+                verifyPinkoriBan(moderationToken);
                 localStorage.setItem(SESSION_KEY, discordAccount.username);
                 openCabinet(discordAccount.username, false);
                 return true;
