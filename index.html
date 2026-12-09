@@ -624,10 +624,10 @@
     background-attachment: scroll !important;
 }
 
-#pinkoriBanScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:#090a0d;color:#f2f3f6;font-family:Segoe UI,Tahoma,Arial,sans-serif}#pinkoriBanScreen .ban-card{width:min(560px,100%);padding:34px;background:#15181f;border:1px solid #303744;border-radius:16px;text-align:center;box-shadow:0 24px 80px #0009}#pinkoriBanScreen h1{font-size:28px;margin:0 0 12px;color:#f1f2f5}#pinkoriBanScreen p{color:#aab1bd;line-height:1.6;margin:8px 0;overflow-wrap:anywhere}#pinkoriBanScreen .ban-label{font-size:11px;letter-spacing:.16em;color:#e77b84;margin-bottom:12px}#pinkoriBanScreen .ban-reason{margin-top:20px;padding:14px;background:#0e1117;border:1px solid #303744;border-radius:10px;text-align:left;color:#e4e7ed}#pinkoriBanScreen button{margin-top:18px;padding:10px 18px;border:1px solid #394354;border-radius:8px;background:#242b37;color:#fff;cursor:pointer}</style>
+#pinkoriBanScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:#f2f4f5;color:#393b3d;font-family:Segoe UI,Tahoma,Arial,sans-serif;overflow:auto}#pinkoriBanScreen .ban-card{width:min(620px,100%);padding:30px 32px;background:#fff;border:1px solid #d9dadb;border-radius:5px;text-align:left;box-shadow:0 2px 8px #0001}#pinkoriBanScreen h1{font-size:24px;margin:12px 0;color:#191b1d}#pinkoriBanScreen p{color:#393b3d;line-height:1.55;margin:12px 0;overflow-wrap:anywhere}#pinkoriBanScreen .ban-label{font-size:11px;letter-spacing:.14em;color:#606162;font-weight:700;margin-bottom:12px}#pinkoriBanScreen .ban-user-pill{display:inline-block;background:#f2f4f5;border:1px solid #d9dadb;padding:5px 10px;border-radius:4px;font-size:13px}#pinkoriBanScreen .ban-meta{font-size:14px;line-height:1.7;margin:14px 0}#pinkoriBanScreen .ban-reason{margin-top:16px;padding:14px;background:#f2f4f5;border:1px solid #e3e5e7;border-radius:4px;text-align:left;color:#393b3d;line-height:1.6;overflow-wrap:anywhere}#pinkoriBanScreen .ban-appeal{background:#f9fafb;border-left:3px solid #0066ff;padding:10px 12px;font-size:13px}#pinkoriBanScreen a{color:#0066ff;font-weight:600;text-decoration:none}#pinkoriBanScreen button{margin-top:12px;padding:10px 18px;border:1px solid #393b3d;border-radius:6px;background:#393b3d;color:#fff;cursor:pointer}</style>
 </head>
 <body>
-<div id="pinkoriBanScreen" role="dialog" aria-modal="true"><div class="ban-card"><div class="ban-label">PINKORI ACCOUNT MODERATION</div><h1 id="pinkoriBanTitle">Checking account status</h1><p id="pinkoriBanDescription">Please wait while your account status is verified.</p><div class="ban-reason" id="pinkoriBanReason" style="display:none"></div><p id="pinkoriBanExpiry"></p><button id="pinkoriBanRetry" type="button" style="display:none">Retry</button></div></div>
+<div id="pinkoriBanScreen" role="dialog" aria-modal="true"><div class="ban-card"><div class="ban-label">PINKORI ACCOUNT MODERATION</div><div class="ban-user-pill">Account: <strong id="pinkoriBanUsername">—</strong></div><h1 id="pinkoriBanTitle">Checking account status</h1><p id="pinkoriBanDescription">Please wait while your account status is verified.</p><div class="ban-meta"><div><b>Review date:</b> <span id="pinkoriBanDate">—</span></div><div><b>Moderator note:</b> <span id="pinkoriBanNote">—</span></div></div><div class="ban-reason" id="pinkoriBanReason" style="display:none"><div><b>Reason:</b> <span id="pinkoriBanReasonText"></span></div><div id="pinkoriBanEvidenceRow"><b>Offensive item:</b> <span id="pinkoriBanEvidence"></span></div></div><p id="pinkoriBanExpiry"></p><p class="ban-appeal">If you believe this moderation action was issued by mistake, contact <a id="pinkoriBanSupport" href="https://pinkori.vercel.app/" target="_blank" rel="noopener">PINKORI Support</a>.</p><button id="pinkoriBanRetry" type="button" style="display:none">Check Again</button></div></div>
     <main class="client-main-screen active" id="clientMainScreen">
         <div class="bg-cards" id="clientBackgroundCards" aria-hidden="true"></div>
         <div class="client-logo-container"><div class="client-logo">PINKORI</div></div>
@@ -1056,11 +1056,21 @@ document.getElementById("loginForm").addEventListener("submit", event => {
 
 function showPinkoriBanScreen(ban,checking,failed){
  const screen=document.getElementById("pinkoriBanScreen");if(!screen)return;screen.style.display="flex";
- document.getElementById("pinkoriBanTitle").textContent=checking?"Checking account status":failed?"Unable to verify account status":"Account Banned";
- document.getElementById("pinkoriBanDescription").textContent=checking?"Please wait while your account status is verified.":failed?"PINKORI could not verify your account. Access is paused until the server can confirm your status.":"Your PINKORI account has been suspended and you cannot access this service.";
- const reason=document.getElementById("pinkoriBanReason");reason.style.display=ban&&!checking&&!failed?"block":"none";reason.textContent=ban?"Reason: "+(ban.reason||"No reason provided."):"";
- document.getElementById("pinkoriBanExpiry").textContent=ban&&!checking&&!failed?(ban.expiresAt?"Ban expires: "+new Date(ban.expiresAt).toLocaleString():"This ban has no expiration date."):"";
- document.getElementById("pinkoriBanRetry").style.display=(failed||ban)?"inline-block":"none";document.getElementById("pinkoriBanRetry").textContent="Check Again";
+ const get=id=>document.getElementById(id);
+ get("pinkoriBanTitle").textContent=checking?"Checking account status":failed?"Unable to verify account status":ban?.duration==="permanent"?"Account suspended permanently":"Account suspended";
+ get("pinkoriBanDescription").textContent=checking?"Please wait while your account status is verified.":failed?"PINKORI could not verify your account. Access is paused until the server can confirm your status.":"Our moderators determined that your activity violated the PINKORI Community Guidelines.";
+ get("pinkoriBanUsername").textContent=ban?.username||"Your account";
+ get("pinkoriBanDate").textContent=ban?.createdAt?new Date(ban.createdAt).toLocaleString():"—";
+ get("pinkoriBanNote").textContent=ban?.moderatorNote||"Please follow the PINKORI Community Guidelines.";
+ get("pinkoriBanReason").style.display=ban&&!checking&&!failed?"block":"none";
+ get("pinkoriBanReasonText").textContent=ban?.reason||"No reason provided.";
+ get("pinkoriBanEvidence").textContent=ban?.offensiveItem||"Not provided.";
+ get("pinkoriBanEvidenceRow").style.display=ban?.offensiveItem?"block":"none";
+ const expiry=get("pinkoriBanExpiry");
+ expiry.textContent=ban&&!checking&&!failed?(ban.expiresAt?"Your account will be unblocked after: "+new Date(ban.expiresAt).toLocaleString():"This account restriction has no expiration date."):"";
+ const support=get("pinkoriBanSupport");const url=ban?.supportUrl||"https://pinkori.vercel.app/";
+ support.href=/^https:\/\//i.test(url)?url:"https://pinkori.vercel.app/";
+ get("pinkoriBanRetry").style.display=failed?"inline-block":"none";
 }
 function hidePinkoriBanScreen(){const e=document.getElementById("pinkoriBanScreen");if(e)e.style.display="none";}
 async function verifyPinkoriBan(token){
