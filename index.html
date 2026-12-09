@@ -1068,9 +1068,23 @@ async function verifyPinkoriBan(token){
  try{const response=await fetch("https://pinkori-id.vercel.app/api/moderation/status",{method:"GET",cache:"no-store",headers:{Authorization:"Bearer "+token}});const result=await response.json().catch(()=>({}));
  if(response.status===401){["pinkoriSession","pinkoriAuthMethod","pinkoriDiscordAccount","pinkoriApiToken"].forEach(k=>localStorage.removeItem(k));hidePinkoriBanScreen();if(typeof showScreen==="function")showScreen("main",false);return false;}
  if(!response.ok)throw new Error(result.error||"Status check failed");
- if(result.banned){showPinkoriBanScreen(result.ban,false,false);return false;}hidePinkoriBanScreen();return true;
+ if(result.banned){showPinkoriBanScreen(result.ban,false,false);return false;}hidePinkoriBanScreen();startPinkoriBanMonitor(token);return true;
  }catch(error){console.error("PINKORI moderation check failed:",error);showPinkoriBanScreen(null,false,true);return false;}
 }
+
+function startPinkoriBanMonitor(token){
+ if(window.pinkoriBanMonitor)clearInterval(window.pinkoriBanMonitor);
+ window.pinkoriBanMonitor=setInterval(async()=>{
+  try{
+   const response=await fetch("https://pinkori-id.vercel.app/api/moderation/status",{cache:"no-store",headers:{Authorization:"Bearer "+token}});
+   const result=await response.json().catch(()=>({}));
+   if(response.status===401){["pinkoriSession","pinkoriAuthMethod","pinkoriDiscordAccount","pinkoriApiToken"].forEach(k=>localStorage.removeItem(k));clearInterval(window.pinkoriBanMonitor);hidePinkoriBanScreen();if(typeof showScreen==="function")showScreen("main",false);return;}
+   if(!response.ok)throw new Error(result.error||"Status check failed");
+   if(result.banned){showPinkoriBanScreen(result.ban,false,false);clearInterval(window.pinkoriBanMonitor);}
+  }catch(error){console.error("PINKORI moderation monitor failed:",error);showPinkoriBanScreen(null,false,true);clearInterval(window.pinkoriBanMonitor);}
+ },30000);
+}
+
 document.getElementById("pinkoriBanRetry")?.addEventListener("click",()=>{const token=localStorage.getItem("pinkoriApiToken");if(token)verifyPinkoriBan(token);});
 
 function restoreSession() {
@@ -1289,7 +1303,7 @@ async function completeDiscordHandoff() {
         }
 
         localStorage.setItem("pinkoriDiscordAccount", JSON.stringify(result.account));
-        if (result.accessToken) localStorage.setItem("pinkoriApiToken", result.accessToken);
+        if (result.accessToken) { localStorage.setItem("pinkoriApiToken", result.accessToken); startPinkoriBanMonitor(result.accessToken); }
         localStorage.setItem(SESSION_KEY, result.account.username);
         localStorage.setItem(AUTH_METHOD_KEY, "discord");
         if (message) message.textContent = "Discord account linked. Opening PINKORI...";
