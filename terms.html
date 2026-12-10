@@ -137,7 +137,39 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex: 0 0 26px;
     }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .section-heading h2 { margin: 0; }
+
+    .section-open {
+      flex: 0 0 auto;
+      border: 1px solid var(--rbx-border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      background: var(--rbx-surface-hover);
+      color: var(--rbx-text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .section-open:hover {
+      background: #303336;
+      border-color: #45484c;
+    }
+
+    .section-content { margin-top: 18px; }
+    .section-content[hidden] { display: none; }
 
     p, li { color: var(--rbx-text-muted); font-size: 15px; margin-bottom: 8px; }
     p:last-child, li:last-child { margin-bottom: 0; }
@@ -274,7 +306,11 @@
     </div>
 
     <section id="user" class="section-card">
-      <h2><span class="section-num">1</span> User Terms — базовые правила для игроков и владельцев аккаунтов</h2>
+      <div class="section-heading">
+        <h2><span class="section-num">1</span> User Terms — базовые правила для игроков и владельцев аккаунтов</h2>
+        <button class="section-open" type="button" aria-expanded="false" aria-controls="user-content">Open</button>
+      </div>
+      <div class="section-content" id="user-content" hidden>
       <ul>
         <li>Регистрация аккаунта разрешена минимум с 5 лет; пользователям младше 18 лет требуется согласие родителя или опекуна.</li>
         <li>Владелец аккаунта отвечает за безопасность пароля, привязку почты и все действия в профиле.</li>
@@ -282,38 +318,77 @@
         <li>Виртуальная валюта Pibux и цифровые предметы по умолчанию не подлежат возврату, кроме случаев, предусмотренных законом.</li>
         <li>Администрация вправе ограничивать доступ к функциям или блокировать аккаунт при нарушении правил.</li>
       </ul>
+      </div>
     </section>
 
     <section id="creator" class="section-card">
-      <h2><span class="section-num">2</span> Creator Terms — условия для разработчиков игр, предметов и другого контента</h2>
+      <div class="section-heading">
+        <h2><span class="section-num">2</span> Creator Terms — условия для разработчиков игр, предметов и другого контента</h2>
+        <button class="section-open" type="button" aria-expanded="false" aria-controls="creator-content">Open</button>
+      </div>
+      <div class="section-content" id="creator-content" hidden>
       <ul>
         <li>Авторские права на созданный контент сохраняются за разработчиком, но PINKORI получает лицензию на его показ, размещение и использование в рамках работы платформы.</li>
         <li>Весь публикуемый контент (игры, модели, изображения, аудио и другие материалы) должен быть оригинальным или использоваться с законного разрешения правообладателя.</li>
         <li>Монетизация и возможные выплаты разработчикам регулируются отдельными условиями программы выплат, если такая программа доступна.</li>
         <li>PINKORI может удалить любой контент или ограничить доступ к инструментам разработки при нарушении правил платформы или применимого законодательства.</li>
       </ul>
+      </div>
     </section>
 
     <section id="community" class="section-card">
-      <h2><span class="section-num">3</span> PINKORI Community Standards — нормы поведения, безопасности и запреты</h2>
+      <div class="section-heading">
+        <h2><span class="section-num">3</span> PINKORI Community Standards — нормы поведения, безопасности и запреты</h2>
+        <button class="section-open" type="button" aria-expanded="false" aria-controls="community-content">Open</button>
+      </div>
+      <div class="section-content" id="community-content" hidden>
       <ul>
         <li>Запрещены буллинг, оскорбления, дискриминация, угрозы и преследование других игроков.</li>
         <li>Строго запрещён контент для взрослых, чрезмерное насилие, экстремизм, опасные челленджи и вовлечение несовершеннолетних в небезопасные действия.</li>
         <li>Запрещены мошенничество, фишинг, обман при обмене предметами и сделки вне официальных систем PINKORI.</li>
         <li>Запрещены спам, реклама сторонних ресурсов без разрешения и попытки обхода фильтров чата или модерации.</li>
       </ul>
+      </div>
     </section>
 
     <section id="privacy" class="section-card">
-      <h2><span class="section-num">4</span> Privacy &amp; Cookie Policy — защита данных и файлы cookie</h2>
+      <div class="section-heading">
+        <h2><span class="section-num">4</span> Privacy &amp; Cookie Policy — защита данных и файлы cookie</h2>
+        <button class="section-open" type="button" aria-expanded="false" aria-controls="privacy-content">Open</button>
+      </div>
+      <div class="section-content" id="privacy-content" hidden>
       <ul>
         <li>PINKORI может собирать технические данные, информацию об устройстве, историю активности и данные, необходимые для безопасности аккаунта и работы сервиса.</li>
         <li>Файлы cookie и аналогичные технологии могут использоваться для сохранения входа в аккаунт, настроек интерфейса, аналитики и защиты от взломов.</li>
         <li>Для несовершеннолетних пользователей применяются меры защиты конфиденциальности и доступные родительские ограничения.</li>
         <li>Пользователь или его родитель/опекун может обратиться с запросом на доступ к данным, их исправление или удаление через доступные настройки или поддержку PINKORI.</li>
       </ul>
+      </div>
     </section>
   </main>
+
+  <script>
+    // Open one policy section at a time.
+    document.querySelectorAll(".section-open").forEach((button) => {
+      button.addEventListener("click", () => {
+        const content = document.getElementById(button.getAttribute("aria-controls"));
+        const willOpen = button.getAttribute("aria-expanded") !== "true";
+
+        document.querySelectorAll(".section-open").forEach((otherButton) => {
+          const otherContent = document.getElementById(otherButton.getAttribute("aria-controls"));
+          otherButton.setAttribute("aria-expanded", "false");
+          otherButton.textContent = "Open";
+          otherContent.hidden = true;
+        });
+
+        if (willOpen) {
+          button.setAttribute("aria-expanded", "true");
+          button.textContent = "Close";
+          content.hidden = false;
+        }
+      });
+    });
+  </script>
 
   <footer class="footer">
     <div class="footer-links">
