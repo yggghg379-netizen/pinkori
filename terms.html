@@ -263,12 +263,6 @@
         <div class="logo-icon"></div>
         <span>PINKORI</span>
       </a>
-      <div class="nav-links" role="tablist" aria-label="Разделы правил">
-        <a href="#user" class="nav-link active" role="tab" aria-selected="true" data-tab="user">User Terms</a>
-        <a href="#creator" class="nav-link" role="tab" aria-selected="false" data-tab="creator">Creator Terms</a>
-        <a href="#community" class="nav-link" role="tab" aria-selected="false" data-tab="community">Community Standards</a>
-        <a href="#privacy" class="nav-link" role="tab" aria-selected="false" data-tab="privacy">Privacy &amp; Cookie Policy</a>
-      </div>
     </div>
   </nav>
 
@@ -279,7 +273,7 @@
       <div class="updated">Условия использования платформы и правила сообщества</div>
     </div>
 
-    <section id="user" class="section-card tab-panel" role="tabpanel">
+    <section id="user" class="section-card">
       <h2><span class="section-num">1</span> User Terms — базовые правила для игроков и владельцев аккаунтов</h2>
       <ul>
         <li>Регистрация аккаунта разрешена минимум с 5 лет; пользователям младше 18 лет требуется согласие родителя или опекуна.</li>
@@ -290,7 +284,7 @@
       </ul>
     </section>
 
-    <section id="creator" class="section-card tab-panel" role="tabpanel" hidden>
+    <section id="creator" class="section-card">
       <h2><span class="section-num">2</span> Creator Terms — условия для разработчиков игр, предметов и другого контента</h2>
       <ul>
         <li>Авторские права на созданный контент сохраняются за разработчиком, но PINKORI получает лицензию на его показ, размещение и использование в рамках работы платформы.</li>
@@ -329,31 +323,5 @@
     <div>© 2026 PINKORI Project. All rights reserved.</div>
   </footer>
 
-  <script>
-    const tabs = document.querySelectorAll("[data-tab]");
-    const panels = document.querySelectorAll(".tab-panel");
-
-    function openTab(tabId) {
-      panels.forEach(panel => {
-        panel.hidden = panel.id !== tabId;
-      });
-      tabs.forEach(tab => {
-        const active = tab.dataset.tab === tabId;
-        tab.classList.toggle("active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-    }
-
-    tabs.forEach(tab => {
-      tab.addEventListener("click", event => {
-        event.preventDefault();
-        openTab(tab.dataset.tab);
-        history.replaceState(null, "", "#"+tab.dataset.tab);
-      });
-    });
-
-    const initialTab = location.hash.slice(1);
-    if ([...tabs].some(tab => tab.dataset.tab === initialTab)) openTab(initialTab);
-  </script>
 </body>
 </html>
