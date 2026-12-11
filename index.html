@@ -625,6 +625,33 @@
 }
 
 #pinkoriBanScreen{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px;background:#f2f4f5;color:#393b3d;font-family:Segoe UI,Tahoma,Arial,sans-serif;overflow:auto}#pinkoriBanScreen .ban-card{width:min(620px,100%);padding:30px 32px;background:#fff;border:1px solid #d9dadb;border-radius:5px;text-align:left;box-shadow:0 2px 8px #0001}#pinkoriBanScreen h1{font-size:24px;margin:12px 0;color:#191b1d}#pinkoriBanScreen p{color:#393b3d;line-height:1.55;margin:12px 0;overflow-wrap:anywhere}#pinkoriBanScreen .ban-label{font-size:11px;letter-spacing:.14em;color:#606162;font-weight:700;margin-bottom:12px}#pinkoriBanScreen .ban-user-pill{display:inline-block;background:#f2f4f5;border:1px solid #d9dadb;padding:5px 10px;border-radius:4px;font-size:13px}#pinkoriBanScreen .ban-meta{font-size:14px;line-height:1.7;margin:14px 0}#pinkoriBanScreen .ban-reason{margin-top:16px;padding:14px;background:#f2f4f5;border:1px solid #e3e5e7;border-radius:4px;text-align:left;color:#393b3d;line-height:1.6;overflow-wrap:anywhere}#pinkoriBanScreen .ban-appeal{background:#f9fafb;border-left:3px solid #0066ff;padding:10px 12px;font-size:13px}#pinkoriBanScreen a{color:#0066ff;font-weight:600;text-decoration:none}#pinkoriBanScreen button{margin-top:12px;padding:10px 18px;border:1px solid #393b3d;border-radius:6px;background:#393b3d;color:#fff;cursor:pointer}</style>
+
+<style id="pinkori-mobile-global-fixes">
+html{width:100%;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{max-width:100%;overflow-x:hidden}
+img,video,iframe,canvas,svg{max-width:100%}
+button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#homeFrame{width:100%;height:100%;height:100dvh;max-width:100%;border:0}
+#pinkoriBanScreen{overscroll-behavior:contain}
+@media(max-width:768px){
+ html,body{width:100%;min-width:0;min-height:100%;overflow-x:hidden}
+ body{min-height:100dvh}
+ input,select,textarea{max-width:100%;min-width:0;font-size:16px}
+ button{max-width:100%;min-height:40px}
+ .client-bottom-panel{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ #homeFrameScreen,#homeFrame{height:100dvh}
+ #pinkoriBanScreen{align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+ #pinkoriBanScreen .ban-card{width:100%;max-width:620px;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:22px 18px;margin:auto}
+ #pinkoriBanScreen h1{font-size:21px;line-height:1.25}
+ #pinkoriBanScreen p{font-size:14px}
+ #pinkoriBanScreen .ban-meta{font-size:13px}
+ #pinkoriBanScreen button{min-height:42px}
+}
+@media(max-width:380px){
+ #pinkoriBanScreen .ban-card{padding:18px 14px}
+ #pinkoriBanScreen h1{font-size:19px}
+}
+</style>
 </head>
 <body>
 <div id="pinkoriBanScreen" role="dialog" aria-modal="true"><div class="ban-card"><div class="ban-label">PINKORI ACCOUNT MODERATION</div><div class="ban-user-pill">Account: <strong id="pinkoriBanUsername">—</strong></div><h1 id="pinkoriBanTitle">Checking account status</h1><p id="pinkoriBanDescription">Please wait while your account status is verified.</p><div class="ban-meta"><div><b>Review date:</b> <span id="pinkoriBanDate">—</span></div><div><b>Moderator note:</b> <span id="pinkoriBanNote">—</span></div></div><div class="ban-reason" id="pinkoriBanReason" style="display:none"><div><b>Reason:</b> <span id="pinkoriBanReasonText"></span></div><div id="pinkoriBanEvidenceRow"><b>Offensive item:</b> <span id="pinkoriBanEvidence"></span></div></div><p id="pinkoriBanExpiry"></p><p class="ban-appeal">If you believe this moderation action was issued by mistake, contact <a id="pinkoriBanSupport" href="https://pinkori.vercel.app/" target="_blank" rel="noopener">PINKORI Support</a>.</p><button id="pinkoriBanRetry" type="button" style="display:none">Check Again</button></div></div>
