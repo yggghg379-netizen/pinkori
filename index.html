@@ -1192,7 +1192,7 @@ document.getElementById("loginForm").addEventListener("submit", event => {
 
 
 function updateQuickSignInButton() {
-    document.getElementById("quickSignInSubmit").disabled = !(quickSignInUsername.value.trim() && /^\\d{6}$/.test(quickSignInCode.value));
+    document.getElementById("quickSignInSubmit").disabled = !(quickSignInUsername.value.trim() && /^\d{6}$/.test(quickSignInCode.value));
 }
 function clearQuickSignInError() {
     document.getElementById("quickSignInMessage").textContent = "";
@@ -1205,7 +1205,7 @@ quickSignInUsername.addEventListener("input", () => {
     updateQuickSignInButton();
 });
 quickSignInCode.addEventListener("input", () => {
-    quickSignInCode.value = quickSignInCode.value.replace(/\\D/g, "").slice(0, 6);
+    quickSignInCode.value = quickSignInCode.value.replace(/\D/g, "").slice(0, 6);
     clearQuickSignInError();
     updateQuickSignInButton();
 });
@@ -1216,7 +1216,7 @@ document.getElementById("quickSignInForm").addEventListener("submit", async even
     const account = getAccounts()[username.toLowerCase()];
     const message = document.getElementById("quickSignInMessage");
     clearQuickSignInError();
-    if (!username || !/^\\d{6}$/.test(code)) {
+    if (!username || !/^\d{6}$/.test(code)) {
         message.textContent = "Enter your username and 6-digit Quick Code.";
         return;
     }
