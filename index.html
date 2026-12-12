@@ -1172,7 +1172,7 @@ document.getElementById("quickSignInForm").addEventListener("submit", async even
 
 function showPinkoriBanScreen(ban,checking,failed){
  if(ban&&!checking&&!failed){try{localStorage.setItem("pinkoriModerationBanCache",JSON.stringify(ban));localStorage.setItem("pinkoriBanLocked","1");}catch(_){}}
- const screen=document.getElementById("pinkoriBanScreen");if(!screen)return;screen.style.display="flex";
+ const screen=document.getElementById("pinkoriBanScreen");if(!screen)return;if(checking||failed){screen.style.display="none";return;}screen.style.display="flex";
  const get=id=>document.getElementById(id);
  get("pinkoriBanTitle").textContent=checking?"Checking account status":failed?"Unable to verify account status":ban?.duration==="permanent"?"Account suspended permanently":"Account suspended";
  get("pinkoriBanDescription").textContent=checking?"Please wait while your account status is verified.":failed?"PINKORI could not verify your account. Access is paused until the server can confirm your status.":"Our moderators determined that your activity violated the PINKORI Community Guidelines.";
