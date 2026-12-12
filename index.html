@@ -550,7 +550,7 @@
 }
 
 /* Quick Sign-in is a separate top-level screen, never nested in Login. */
-#quickSignInScreen {
+#quickSignInScreen, #quickSignInRegistrationScreen, #quickSignInLoginScreen {
     position: fixed !important;
     inset: 0 !important;
     z-index: 10000 !important;
@@ -743,7 +743,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
 
             <button type="submit" class="btn btn-signin" id="signInButton" disabled>Sign In</button>
             <p class="auth-message" id="loginMessage" role="alert"></p>
-            <button type="button" class="btn btn-quick" onclick="showScreen('quick-signin')">Quick Sign-in</button>
+            <button type="button" class="btn btn-quick" onclick="showScreen('quick-signin-login')">Quick Sign-in</button>
         </form>
 
 
@@ -762,20 +762,32 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
 
 
 
-    <section class="login-screen app-screen screen-hidden" id="quickSignInScreen">
-            <button class="close-btn" aria-label="Back" onclick="showScreen('login')">‹</button>
-            <div class="logo-container"><div class="logo">PINKORI</div></div>
-            <div class="form-container" id="quickSignInNotice" style="text-align:center;">
-                <button type="button" class="btn" style="width:100%;background:#555;color:#fff;border:1px solid #666;margin:0;" onclick="document.getElementById('quickSignInNotice').style.display='none';document.getElementById('quickSignInForm').style.display='block';">Log in with Quick Sign-in</button>
-            </div>
-            <form class="form-container" id="quickSignInForm" style="display:none;">
-                <div class="input-group"><input type="text" class="input-field" id="quickSignInUsername" placeholder="Username" autocomplete="username" maxlength="24"></div>
-                <div class="input-group"><input type="password" class="input-field" id="quickSignInCode" placeholder="6-digit Quick Code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
-                <button type="submit" class="btn btn-signin" id="quickSignInSubmit" disabled>Quick Sign-in</button>
-                <p class="auth-message" id="quickSignInMessage" role="alert"></p>
-            </form>
+    <section class="login-screen app-screen screen-hidden quick-signin-entry" id="quickSignInRegistrationScreen">
+        <button class="close-btn" aria-label="Back" onclick="showScreen('create')">‹</button>
+        <div class="logo-container"><div class="logo">PINKORI</div></div>
+        <div class="form-container" style="text-align:center;">
+            <button type="button" class="btn" style="width:100%;background:#555;color:#fff;border:1px solid #666;margin:0;" onclick="openQuickSignInForm('quick-signin-register')">Log in with Quick Sign-in</button>
+        </div>
+    </section>
 
-        </section>
+    <section class="login-screen app-screen screen-hidden quick-signin-entry" id="quickSignInLoginScreen">
+        <button class="close-btn" aria-label="Back" onclick="showScreen('login')">‹</button>
+        <div class="logo-container"><div class="logo">PINKORI</div></div>
+        <div class="form-container" style="text-align:center;">
+            <button type="button" class="btn" style="width:100%;background:#555;color:#fff;border:1px solid #666;margin:0;" onclick="openQuickSignInForm('quick-signin-login')">Log in with Quick Sign-in</button>
+        </div>
+    </section>
+
+    <section class="login-screen app-screen screen-hidden" id="quickSignInScreen">
+        <button class="close-btn" aria-label="Back" onclick="showScreen(quickSignInReturnScreen)">‹</button>
+        <div class="logo-container"><div class="logo">PINKORI</div></div>
+        <form class="form-container" id="quickSignInForm">
+            <div class="input-group"><input type="text" class="input-field" id="quickSignInUsername" placeholder="Username" autocomplete="username" maxlength="24"></div>
+            <div class="input-group"><input type="password" class="input-field" id="quickSignInCode" placeholder="6-digit Quick Code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
+            <button type="submit" class="btn btn-signin" id="quickSignInSubmit" disabled>Quick Sign-in</button>
+            <p class="auth-message" id="quickSignInMessage" role="alert"></p>
+        </form>
+    </section>
 
     <!-- Create Account method selection -->
     <section class="login-screen app-screen screen-hidden" id="createChoiceScreen">
@@ -891,7 +903,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
 
         <!-- Добавлен класс app-link и убран target="_blank" -->
         <div class="footer-links">
-            <a href="#quick-signin" class="btn-submit" style="display:block;text-align:center;text-decoration:none;margin:12px 0;" onclick="showScreen('quick-signin'); return false;">Quick Sign-in</a>
+            <a href="#quick-signin" class="btn-submit" style="display:block;text-align:center;text-decoration:none;margin:12px 0;" onclick="showScreen('quick-signin-register'); return false;">Quick Sign-in</a>
             <a href="#login" onclick="showScreen('login'); return false;">Log In</a>
             <a href="https://pinkori-terms.vercel.app/user-terms.html" class="app-link">Terms</a>
             <a href="https://pinkori-terms.vercel.app/privacy-cookie-policy.html" class="app-link">Privacy</a>
@@ -968,7 +980,7 @@ if (backgroundCards) {
 }
 
 function showScreen(screen, updateHistory = true) {
-    document.body.classList.toggle("quick-signin-active", screen === "quick-signin");
+    document.body.classList.toggle("quick-signin-active", screen.startsWith("quick-signin"));
     if ((screen === "cabinet" || screen === "home") && localStorage.getItem("pinkoriAuthMethod") === "discord") {
         const discordIdentity = getPinkoriDiscordIdentity();
         const verifiedIdentity = localStorage.getItem("pinkoriBanVerifiedDiscordId") || "";
@@ -988,10 +1000,12 @@ function showScreen(screen, updateHistory = true) {
     const createScreen = document.getElementById("createScreen");
     const createChoiceScreen = document.getElementById("createChoiceScreen");
     const quickSigninScreen = document.getElementById("quickSignInScreen");
+    const quickSigninRegistrationScreen = document.getElementById("quickSignInRegistrationScreen");
+    const quickSigninLoginScreen = document.getElementById("quickSignInLoginScreen");
     const mainScreen = document.getElementById("clientMainScreen");
     const homeFrameScreen = document.getElementById("homeFrameScreen");
 
-    [loginScreen, createScreen, createChoiceScreen, quickSigninScreen].forEach(element => {
+    [loginScreen, createScreen, createChoiceScreen, quickSigninScreen, quickSigninRegistrationScreen, quickSigninLoginScreen].forEach(element => {
         if (element) element.classList.add("screen-hidden");
     });
     if (quickSigninScreen) quickSigninScreen.style.setProperty("display", "none", "important");
@@ -1007,6 +1021,10 @@ function showScreen(screen, updateHistory = true) {
     } else if (screen === "login") {
         if (loginScreen) loginScreen.classList.remove("screen-hidden");
         if (updateHistory) history.pushState({ pinkoriScreen: "login" }, "", "#login");
+    } else if (screen === "quick-signin-register" || screen === "quick-signin-login") {
+        const entryScreen = screen === "quick-signin-register" ? quickSigninRegistrationScreen : quickSigninLoginScreen;
+        if (entryScreen) entryScreen.classList.remove("screen-hidden");
+        if (updateHistory) history.pushState({ pinkoriScreen: screen }, "", "#" + screen);
     } else if (screen === "quick-signin") {
         if (quickSigninScreen) {
             quickSigninScreen.classList.remove("screen-hidden");
@@ -1030,6 +1048,11 @@ function showScreen(screen, updateHistory = true) {
     }
 }
 window.showScreen = showScreen;
+let quickSignInReturnScreen = "quick-signin-login";
+function openQuickSignInForm(returnScreen) {
+    quickSignInReturnScreen = returnScreen === "quick-signin-register" ? "quick-signin-register" : "quick-signin-login";
+    showScreen("quick-signin");
+}
 
 function toggleLoginPassword() {
     const input = document.getElementById("loginPasswordInput");
