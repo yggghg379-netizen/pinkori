@@ -549,25 +549,39 @@
     display: none !important;
 }
 
-/* Quick Sign-in standalone dark screen */
+/* Quick Sign-in is a separate top-level screen, never nested in Login. */
 #quickSignInScreen {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10000 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
     min-height: 100vh;
     min-height: 100svh;
     overflow-y: auto;
-    background: #121212;
-    color: #fff;
+    padding: 20px 20px max(34px, env(safe-area-inset-bottom));
+    background: #121212 !important;
+    color: #fff !important;
 }
-#quickSignInScreen .logo { color: #fff; }
+#quickSignInScreen .logo-container { margin-top: clamp(60px, 15vh, 120px); margin-bottom: 40px; }
+#quickSignInScreen .logo { color: #fff !important; }
+#quickSignInScreen .form-container { width: min(100%, 440px); }
+#quickSignInScreen .input-group { width: 100%; margin-bottom: 16px; }
 #quickSignInScreen .input-field {
-    background: #282828;
-    color: #fff;
-    border: 1px solid #444;
+    width: 100%;
+    padding: 18px 20px;
+    background: #282828 !important;
+    color: #fff !important;
+    border: 1px solid #444 !important;
+    border-radius: 12px;
 }
-#quickSignInScreen .input-field::placeholder { color: #aaa; }
-#quickSignInScreen .footer-links a { color: #8ba4ff; }
+#quickSignInScreen .input-field::placeholder { color: #aaa !important; }
+#quickSignInScreen .footer-links a { color: #8ba4ff !important; }
+body.quick-signin-active .bg-cards,
+body.quick-signin-active #clientMainScreen,
+body.quick-signin-active #loginBackgroundCards { display: none !important; }
 
 
 
@@ -732,17 +746,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
             <button type="button" class="btn btn-quick" onclick="showScreen('quick-signin')">Quick Sign-in</button>
         </form>
 
-        <section class="login-screen app-screen screen-hidden" id="quickSignInScreen">
-            <button class="close-btn" aria-label="Back" onclick="showScreen('login')">‹</button>
-            <div class="logo-container"><div class="logo">PINKORI</div></div>
-            <form class="form-container" id="quickSignInForm">
-                <div class="input-group"><input type="text" class="input-field" id="quickSignInUsername" placeholder="Username" autocomplete="username" maxlength="24"></div>
-                <div class="input-group"><input type="password" class="input-field" id="quickSignInCode" placeholder="6-digit Quick Code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
-                <button type="submit" class="btn btn-signin" id="quickSignInSubmit" disabled>Quick Sign-in</button>
-                <p class="auth-message" id="quickSignInMessage" role="alert"></p>
-            </form>
-            <div class="footer-links"><a href="#login" onclick="showScreen('login');return false;">Log In</a></div>
-        </section>
+
 
         <a href="#" class="forgot-link">Forgot Password or Username?</a>
 
@@ -756,6 +760,19 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
     
 
 
+
+
+    <section class="login-screen app-screen screen-hidden" id="quickSignInScreen">
+            <button class="close-btn" aria-label="Back" onclick="showScreen('login')">‹</button>
+            <div class="logo-container"><div class="logo">PINKORI</div></div>
+            <form class="form-container" id="quickSignInForm">
+                <div class="input-group"><input type="text" class="input-field" id="quickSignInUsername" placeholder="Username" autocomplete="username" maxlength="24"></div>
+                <div class="input-group"><input type="password" class="input-field" id="quickSignInCode" placeholder="6-digit Quick Code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
+                <button type="submit" class="btn btn-signin" id="quickSignInSubmit" disabled>Quick Sign-in</button>
+                <p class="auth-message" id="quickSignInMessage" role="alert"></p>
+            </form>
+            <div class="footer-links"><a href="#login" onclick="showScreen('login');return false;">Log In</a></div>
+        </section>
 
     <!-- Create Account method selection -->
     <section class="login-screen app-screen screen-hidden" id="createChoiceScreen">
@@ -871,6 +888,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
 
         <!-- Добавлен класс app-link и убран target="_blank" -->
         <div class="footer-links">
+            <a href="#quick-signin" onclick="showScreen('quick-signin'); return false;">Quick Sign-in</a>
             <a href="#login" onclick="showScreen('login'); return false;">Log In</a>
             <a href="https://pinkori-terms.vercel.app/user-terms.html" class="app-link">Terms</a>
             <a href="https://pinkori-terms.vercel.app/privacy-cookie-policy.html" class="app-link">Privacy</a>
@@ -947,6 +965,7 @@ if (backgroundCards) {
 }
 
 function showScreen(screen, updateHistory = true) {
+    document.body.classList.toggle("quick-signin-active", screen === "quick-signin");
     if ((screen === "cabinet" || screen === "home") && localStorage.getItem("pinkoriAuthMethod") === "discord") {
         const discordIdentity = getPinkoriDiscordIdentity();
         const verifiedIdentity = localStorage.getItem("pinkoriBanVerifiedDiscordId") || "";
