@@ -565,9 +565,9 @@
     background: #121212 !important;
     color: #fff !important;
 }
-#quickSignInScreen .logo-container { margin-top: clamp(60px, 15vh, 120px); margin-bottom: 40px; }
-#quickSignInScreen .logo { color: #fff !important; }
-#quickSignInScreen .form-container { width: min(100%, 440px); }
+#quickSignInScreen .logo-container, #quickSignInRegistrationScreen .logo-container, #quickSignInLoginScreen .logo-container { margin-top: clamp(60px, 15vh, 120px); margin-bottom: 40px; }
+#quickSignInScreen .logo, #quickSignInRegistrationScreen .logo, #quickSignInLoginScreen .logo { color: #fff !important; }
+#quickSignInScreen .form-container, #quickSignInRegistrationScreen .form-container, #quickSignInLoginScreen .form-container { width: min(100%, 440px); }
 #quickSignInScreen .input-group { width: 100%; margin-bottom: 16px; }
 #quickSignInScreen .input-field {
     width: 100%;
@@ -1031,7 +1031,7 @@ function showScreen(screen, updateHistory = true) {
             quickSigninScreen.style.setProperty("display", "flex", "important");
         }
         document.getElementById("quickSignInUsername")?.focus();
-        if (updateHistory) history.pushState({ pinkoriScreen: "quick-signin" }, "", "#quick-signin");
+        if (updateHistory) history.pushState({ pinkoriScreen: "quick-signin", quickSignInReturnScreen }, "", "#quick-signin");
     } else if (screen === "cabinet" || screen === "home") {
         // Show the authenticated home screen first. A failure while decoding or
         // mounting the embedded app must never leave the user on the registration screen.
@@ -1534,6 +1534,12 @@ window.addEventListener("popstate", event => {
     if (hash === "#create-choice") showScreen("create-choice", false);
     else if (hash === "#create") showScreen("create", false);
     else if (hash === "#login") showScreen("login", false);
+    else if (hash === "#quick-signin-register") showScreen("quick-signin-register", false);
+    else if (hash === "#quick-signin-login") showScreen("quick-signin-login", false);
+    else if (hash === "#quick-signin") {
+        quickSignInReturnScreen = event.state?.quickSignInReturnScreen || quickSignInReturnScreen;
+        showScreen("quick-signin", false);
+    }
     else if (hash === "#home" || hash === "#cabinet") { restoreSession().then(restored => { if (!restored) showScreen("main", false); }).catch(error => { console.error("PINKORI session restore failed:", error); dismissPinkoriModerationWindow(); }); }
     else showScreen("main", false);
 });
