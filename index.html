@@ -1191,21 +1191,61 @@ document.getElementById("loginForm").addEventListener("submit", event => {
 
 
 
-document.getElementById("quickSignInUsername").addEventListener("input", () => { quickSignInUsername.value=quickSignInUsername.value.replace(/[^A-Za-z]/g,"").slice(0,24); document.getElementById("quickSignInSubmit").disabled=!(quickSignInUsername.value.trim() && /^\d{6}$/.test(quickSignInCode.value)); });
-document.getElementById("quickSignInCode").addEventListener("input", () => { quickSignInCode.value=quickSignInCode.value.replace(/\D/g,"").slice(0,6); document.getElementById("quickSignInSubmit").disabled=!(quickSignInUsername.value.trim() && /^\d{6}$/.test(quickSignInCode.value)); });
+function updateQuickSignInButton() {
+    document.getElementById("quickSignInSubmit").disabled = !(quickSignInUsername.value.trim() && /^\\d{6}$/.test(quickSignInCode.value));
+}
+function clearQuickSignInError() {
+    document.getElementById("quickSignInMessage").textContent = "";
+    quickSignInUsername.classList.remove("invalid");
+    quickSignInCode.classList.remove("invalid");
+}
+quickSignInUsername.addEventListener("input", () => {
+    quickSignInUsername.value = quickSignInUsername.value.replace(/[^A-Za-z]/g, "").slice(0, 24);
+    clearQuickSignInError();
+    updateQuickSignInButton();
+});
+quickSignInCode.addEventListener("input", () => {
+    quickSignInCode.value = quickSignInCode.value.replace(/\\D/g, "").slice(0, 6);
+    clearQuickSignInError();
+    updateQuickSignInButton();
+});
 document.getElementById("quickSignInForm").addEventListener("submit", async event => {
     event.preventDefault();
-    const username=quickSignInUsername.value.trim(), code=quickSignInCode.value;
-    const account=getAccounts()[username.toLowerCase()];
-    const message=document.getElementById("quickSignInMessage");
-    if(!account || !account.quickCodeHash){message.textContent="Quick Sign-in is not set up for this account. Use your password to sign in.";return;}
+    const username = quickSignInUsername.value.trim();
+    const code = quickSignInCode.value;
+    const account = getAccounts()[username.toLowerCase()];
+    const message = document.getElementById("quickSignInMessage");
+    clearQuickSignInError();
+    if (!username || !/^\\d{6}$/.test(code)) {
+        message.textContent = "Enter your username and 6-digit Quick Code.";
+        return;
+    }
+    if (!account || !account.quickCodeHash) {
+        message.textContent = "Incorrect username or 6-digit Quick Code.";
+        quickSignInUsername.classList.add("invalid");
+        quickSignInCode.classList.add("invalid");
+        return;
+    }
     try {
-        const digest=await hashQuickCode(username,code);
-        if(digest!==account.quickCodeHash){message.textContent="Incorrect Quick Code.";quickSignInCode.classList.add("invalid");return;}
-        if(localStorage.getItem("pinkoriBanLocked")==="1"){const ban=readPinkoriBanCache();if(ban)showPinkoriBanScreen(ban,false,false);return;}
-        localStorage.setItem(SESSION_KEY,account.username);localStorage.setItem(AUTH_METHOD_KEY,"account");
-        quickSignInCode.classList.remove("invalid");message.textContent="";openCabinet(account.username);
-    } catch(error) { message.textContent="Quick Sign-in is unavailable on this device."; }
+        const digest = await hashQuickCode(username, code);
+        if (digest !== account.quickCodeHash) {
+            message.textContent = "Incorrect username or 6-digit Quick Code.";
+            quickSignInUsername.classList.add("invalid");
+            quickSignInCode.classList.add("invalid");
+            return;
+        }
+        if (localStorage.getItem("pinkoriBanLocked") === "1") {
+            const ban = readPinkoriBanCache();
+            if (ban) showPinkoriBanScreen(ban, false, false);
+            return;
+        }
+        localStorage.setItem(SESSION_KEY, account.username);
+        localStorage.setItem(AUTH_METHOD_KEY, "account");
+        message.textContent = "";
+        openCabinet(account.username);
+    } catch (error) {
+        message.textContent = "Quick Sign-in is unavailable on this device.";
+    }
 });
 
 function showPinkoriBanScreen(ban,checking,failed){
