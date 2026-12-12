@@ -765,8 +765,8 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
     <section class="login-screen app-screen screen-hidden" id="quickSignInScreen">
             <button class="close-btn" aria-label="Back" onclick="showScreen('login')">‹</button>
             <div class="logo-container"><div class="logo">PINKORI</div></div>
-            <div class="form-container" style="text-align:center;">
-                <p style="color:#bdbdbd;font-size:15px;line-height:1.6;margin:0;">Quick Sign-in is temporarily unavailable.</p>
+            <div class="form-container" id="quickSignInNotice" style="text-align:center;">
+                <button type="button" class="btn" style="width:100%;background:#555;color:#fff;border:1px solid #666;margin:0;" onclick="document.getElementById('quickSignInNotice').style.display='none';document.getElementById('quickSignInForm').style.display='block';">Log in with Quick Sign-in</button>
             </div>
             <form class="form-container" id="quickSignInForm" style="display:none;">
                 <div class="input-group"><input type="text" class="input-field" id="quickSignInUsername" placeholder="Username" autocomplete="username" maxlength="24"></div>
@@ -891,7 +891,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
 
         <!-- Добавлен класс app-link и убран target="_blank" -->
         <div class="footer-links">
-            <a href="#quick-signin" onclick="showScreen('quick-signin'); return false;">Quick Sign-in</a>
+            <a href="#quick-signin" class="btn-submit" style="display:block;text-align:center;text-decoration:none;margin:12px 0;" onclick="showScreen('quick-signin'); return false;">Quick Sign-in</a>
             <a href="#login" onclick="showScreen('login'); return false;">Log In</a>
             <a href="https://pinkori-terms.vercel.app/user-terms.html" class="app-link">Terms</a>
             <a href="https://pinkori-terms.vercel.app/privacy-cookie-policy.html" class="app-link">Privacy</a>
