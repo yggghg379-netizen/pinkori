@@ -1013,9 +1013,9 @@
           const modeOption=document.querySelector('.select-option[data-mode="'+savedMode+'"]');
           if(modeOption) window.chooseMode(savedMode[0].toUpperCase()+savedMode.slice(1),savedMode,modeOption);
           if(savedTheme!=="Default"){
-            const theme=Object.values(window.themesData||{}).flat().find(item=>item.name===savedTheme);
+            const theme=Object.values(themesData||{}).flat().find(item=>item.name===savedTheme);
             if(theme){
-              const category=Object.keys(window.themesData).find(key=>window.themesData[key].some(item=>item.name===savedTheme))||"dynamic";
+              const category=Object.keys(themesData).find(key=>themesData[key].some(item=>item.name===savedTheme))||"dynamic";
               const tab=document.querySelector('.tab-pill[onclick*="'+category+'"]');
               if(tab) window.switchCategory(category,tab);
               const card=[...document.querySelectorAll("#themes-grid .theme-card")].find(item=>item.textContent.includes(savedTheme));
