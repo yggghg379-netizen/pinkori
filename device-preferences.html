@@ -938,60 +938,17 @@
 (function(){
   "use strict";
   const embedded = window.parent !== window;
-  const parentOrigin = location.origin;
-  let emailVerified = false;
-  let emailStatusLoaded = false;
-  const notice = document.createElement("div");
-  notice.id = "email-verification-required";
-  notice.textContent = "Verify your email in Settings → Account Info to unlock Exclusive themes.";
-  notice.style.cssText = "display:none;margin:-4px 0 14px;padding:10px 12px;border:1px solid #383a3f;border-radius:8px;background:#1b1c20;color:#b5bac1;font-size:12.5px;line-height:1.45";
-  const exclusiveHeader = document.querySelector(".exclusive-header");
-  if (exclusiveHeader) exclusiveHeader.insertAdjacentElement("afterend", notice);
-
   function notifyParent(data){
     if(embedded) window.parent.postMessage(Object.assign({source:"pinkori-device-preferences"},data),"*");
   }
-  function requireVerifiedEmail(){
-    if(emailVerified) return true;
-    if(!emailStatusLoaded) notice.textContent = "Checking verified email status. Exclusive themes are locked until verification is confirmed.";
-    else notice.textContent = "Verify your email in Settings → Account Info to unlock Exclusive themes.";
-    notice.style.display = "block";
-    return false;
-  }
-  function updateThemeAccess(){
-    notice.style.display = emailVerified ? "none" : "block";
-    document.querySelectorAll(".category-tabs .tab-pill").forEach(button=>{
-      button.disabled = !emailVerified;
-      button.setAttribute("aria-disabled",String(!emailVerified));
-      button.style.opacity = emailVerified ? "" : ".42";
-      button.style.cursor = emailVerified ? "" : "not-allowed";
-    });
-    const reset = document.getElementById("reset-default-btn");
-    if(reset){reset.disabled=!emailVerified;reset.setAttribute("aria-disabled",String(!emailVerified));}
-    const banner = document.getElementById("active-theme-banner");
-    if(banner){banner.style.opacity=emailVerified?"":"0.5";banner.style.cursor=emailVerified?"pointer":"not-allowed";}
-    document.querySelectorAll("#themes-grid .theme-card").forEach(card=>{
-      card.setAttribute("aria-disabled",String(!emailVerified));
-      card.style.opacity=emailVerified?"":".45";
-      card.style.cursor=emailVerified?"pointer":"not-allowed";
-    });
-  }
-
-  const originalSwitchCategory = window.switchCategory;
-  window.switchCategory = function(category,button){
-    if(!requireVerifiedEmail()) return;
-    return originalSwitchCategory.call(this,category,button);
-  };
   const originalSelectTheme = window.selectTheme;
   window.selectTheme = function(element,name){
-    if(!requireVerifiedEmail()) return;
     const result = originalSelectTheme.call(this,element,name);
     try{localStorage.setItem("pinkoriDeviceTheme",name);}catch(_){}
     return result;
   };
   const originalResetToDefault = window.resetToDefault;
   window.resetToDefault = function(){
-    if(!requireVerifiedEmail()) return;
     const result = originalResetToDefault.call(this);
     try{localStorage.setItem("pinkoriDeviceTheme","Default");}catch(_){}
     return result;
@@ -1009,53 +966,25 @@
     const page = label === "home" ? "home" : label === "charts" ? "charts" : label === "avatar" ? "avatar" : label === "chat" ? "chat" : "";
     if(page) notifyParent({action:"navigate",page});
   };
-  const originalRenderThemes = window.renderThemes;
-  window.renderThemes = function(category){
-    const result = originalRenderThemes.call(this,category);
-    updateThemeAccess();
-    return result;
-  };
-
-  async function loadVerifiedEmail(){
+  function restorePreferences(){
     try{
-      const token = embedded ? window.parent.localStorage.getItem("pinkoriApiToken") : localStorage.getItem("pinkoriApiToken");
-      const auth = embedded ? window.parent.localStorage.getItem("pinkoriAuthMethod") : localStorage.getItem("pinkoriAuthMethod");
-      if(auth !== "discord" || !token) return;
-      const response = await fetch("https://pinkori-id.vercel.app/api/profile",{cache:"no-store",headers:{Authorization:"Bearer "+token}});
-      if(!response.ok) throw new Error("Profile verification status unavailable");
-      const result = await response.json();
-      const profile = result.profile || {};
-      emailVerified = profile.emailVerified === true && typeof profile.email === "string" && profile.email.trim().length > 3;
-    }catch(error){
-      emailVerified = false;
-    }finally{
-      emailStatusLoaded = true;
-      updateThemeAccess();
-      if(emailVerified){
-        try{
-          const savedTheme=localStorage.getItem("pinkoriDeviceTheme")||"Default";
-          const savedMode=localStorage.getItem("pinkoriDeviceMode")||"system";
-          const modeOption=document.querySelector('.select-option[data-mode="'+savedMode+'"]');
-          if(modeOption) window.chooseMode(savedMode[0].toUpperCase()+savedMode.slice(1),savedMode,modeOption);
-          if(savedTheme!=="Default"){
-            const theme=Object.values(themesData||{}).flat().find(item=>item.name===savedTheme);
-            if(theme){
-              const category=Object.keys(themesData).find(key=>themesData[key].some(item=>item.name===savedTheme))||"dynamic";
-              const tab=document.querySelector('.tab-pill[onclick*="'+category+'"]');
-              if(tab) window.switchCategory(category,tab);
-              const card=[...document.querySelectorAll("#themes-grid .theme-card")].find(item=>item.textContent.includes(savedTheme));
-              if(card) window.selectTheme(card,savedTheme);
-            }
-          }
-        }catch(_){}
+      const savedMode=localStorage.getItem("pinkoriDeviceMode")||"system";
+      const modeOption=document.querySelector('.select-option[data-mode="'+savedMode+'"]');
+      if(modeOption) window.chooseMode(savedMode[0].toUpperCase()+savedMode.slice(1),savedMode,modeOption);
+      const savedTheme=localStorage.getItem("pinkoriDeviceTheme")||"Default";
+      if(savedTheme!=="Default"){
+        const theme=Object.values(themesData||{}).flat().find(item=>item.name===savedTheme);
+        if(theme){
+          const category=Object.keys(themesData).find(key=>themesData[key].some(item=>item.name===savedTheme))||"dynamic";
+          const tab=document.querySelector('.tab-pill[onclick*="'+category+'"]');
+          if(tab) window.switchCategory(category,tab);
+          const card=[...document.querySelectorAll("#themes-grid .theme-card")].find(item=>item.textContent.includes(savedTheme));
+          if(card) window.selectTheme(card,savedTheme);
+        }
       }
-    }
+    }catch(_){}
   }
-
-  const backButton=document.querySelector(".header .icon-btn");
-  if(backButton) backButton.onclick=function(event){event.preventDefault();event.stopPropagation();if(embedded){notifyParent({action:"back"});}else{history.back();}};
-  loadVerifiedEmail();
-  updateThemeAccess();
+  restorePreferences();
 })();
 </script>
 
