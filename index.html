@@ -981,6 +981,7 @@ if (backgroundCards) {
 }
 
 function showScreen(screen, updateHistory = true) {
+    if (screen === "login" && typeof window.pinkoriCheckQuickSignInServer === "function") window.pinkoriCheckQuickSignInServer();
     document.body.classList.toggle("quick-signin-active", screen.startsWith("quick-signin"));
     if ((screen === "cabinet" || screen === "home") && localStorage.getItem("pinkoriAuthMethod") === "discord") {
         const discordIdentity = getPinkoriDiscordIdentity();
@@ -1721,6 +1722,7 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
         if (available) window.location.assign(quickSignInUrl);
     });
 
+    window.pinkoriCheckQuickSignInServer = checkQuickSignInServer;
     checkQuickSignInServer();
 })();
 </script>
