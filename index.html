@@ -579,7 +579,6 @@
 }
 #quickSignInScreen .input-field::placeholder { color: #aaa !important; }
 #quickSignInScreen .footer-links a { color: #8ba4ff !important; }
-#quickSignInSubmit { pointer-events: none !important; }
 body.quick-signin-active .bg-cards,
 body.quick-signin-active #clientMainScreen,
 body.quick-signin-active #loginBackgroundCards { display: none !important; }
@@ -1182,7 +1181,27 @@ createAccountButton.addEventListener("click", async () => {
         validateCreateAccount();
         return;
     }
-    // Demo only: passwords are stored locally in plain text. Do not use this for production accounts.
+    createAccountButton.disabled = true;
+    createMessage.textContent = "Creating account…";
+    try {
+        const response = await fetch("https://pinkori-id.vercel.app/api/quick-sign-in", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify({
+                action: "register",
+                username,
+                code: createQuickCodeInput.value
+            })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Quick Sign-in registration is unavailable.");
+    } catch (error) {
+        createMessage.textContent = error.message || "Could not register Quick Sign-in. Try again.";
+        validateCreateAccount();
+        return;
+    }
+    // The password-based account remains local; Quick Sign-in credentials are registered centrally in Redis.
     accounts[key] = {
         username,
         password: createPasswordInput.value,
@@ -1225,10 +1244,10 @@ document.getElementById("loginForm").addEventListener("submit", event => {
 
 function updateQuickSignInButton() {
     const submitButton = document.getElementById("quickSignInSubmit");
-    if (submitButton) {
-        submitButton.disabled = true;
-        submitButton.setAttribute("aria-disabled", "true");
-    }
+    if (!submitButton) return;
+    const valid = /^[A-Za-z]{1,24}$/.test(quickSignInUsername.value.trim()) && /^\\d{6}$/.test(quickSignInCode.value);
+    submitButton.disabled = !valid;
+    submitButton.setAttribute("aria-disabled", String(!valid));
 }
 function clearQuickSignInError() {
     document.getElementById("quickSignInMessage").textContent = "";
@@ -1247,41 +1266,43 @@ quickSignInCode.addEventListener("input", () => {
 });
 document.getElementById("quickSignInForm").addEventListener("submit", async event => {
     event.preventDefault();
-    return;
     const username = quickSignInUsername.value.trim();
     const code = quickSignInCode.value;
-    const account = getAccounts()[username.toLowerCase()];
     const message = document.getElementById("quickSignInMessage");
     clearQuickSignInError();
-    if (!username || !/^\d{6}$/.test(code)) {
+    if (!/^[A-Za-z]{1,24}$/.test(username) || !/^\\d{6}$/.test(code)) {
         message.textContent = "Enter your username and 6-digit Quick Code.";
+        updateQuickSignInButton();
         return;
     }
-    if (!account || !account.quickCodeHash) {
-        message.textContent = "Incorrect username or 6-digit Quick Code.";
-        quickSignInUsername.classList.add("invalid");
-        quickSignInCode.classList.add("invalid");
-        return;
-    }
+    const submitButton = document.getElementById("quickSignInSubmit");
+    submitButton.disabled = true;
+    submitButton.textContent = "Signing in…";
     try {
-        const digest = await hashQuickCode(username, code);
-        if (digest !== account.quickCodeHash) {
-            message.textContent = "Incorrect username or 6-digit Quick Code.";
-            quickSignInUsername.classList.add("invalid");
-            quickSignInCode.classList.add("invalid");
-            return;
-        }
+        const response = await fetch("https://pinkori-id.vercel.app/api/quick-sign-in", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify({ action: "login", username, code })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Incorrect username or 6-digit Quick Code.");
         if (localStorage.getItem("pinkoriBanLocked") === "1") {
             const ban = readPinkoriBanCache();
             if (ban) showPinkoriBanScreen(ban, false, false);
             return;
         }
-        localStorage.setItem(SESSION_KEY, account.username);
+        localStorage.setItem(SESSION_KEY, result.username || username);
         localStorage.setItem(AUTH_METHOD_KEY, "account");
         message.textContent = "";
-        openCabinet(account.username);
+        openCabinet(result.username || username);
     } catch (error) {
-        message.textContent = "Quick Sign-in is unavailable on this device.";
+        message.textContent = error.message || "Quick Sign-in is temporarily unavailable.";
+        quickSignInUsername.classList.add("invalid");
+        quickSignInCode.classList.add("invalid");
+    } finally {
+        submitButton.textContent = "Quick Sign-in";
+        updateQuickSignInButton();
     }
 });
 
@@ -1729,11 +1750,46 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
     button.addEventListener("click", async function () {
         if (button.disabled) return;
         const available = await checkQuickSignInServer();
-        if (available) window.location.assign(quickSignInUrl);
+        if (available) window.location.assign(quickSignInUrl + "?return=" + encodeURIComponent(window.location.href));
     });
 
     window.pinkoriCheckQuickSignInServer = checkQuickSignInServer;
     checkQuickSignInServer();
+})();
+</script>
+
+<script>
+(function () {
+    const params = new URLSearchParams(window.location.search);
+    const handoffToken = params.get("quickSignInToken");
+    if (!handoffToken) return;
+    (async function redeemQuickSignInHandoff() {
+        try {
+            const response = await fetch("https://pinkori-id.vercel.app/api/quick-sign-in", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                cache: "no-store",
+                body: JSON.stringify({ action: "redeem", handoffToken })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.username) throw new Error(result.error || "Quick Sign-in handoff failed.");
+            localStorage.setItem("pinkoriSession", result.username);
+            localStorage.setItem("pinkoriAuthMethod", "account");
+            params.delete("quickSignInToken");
+            params.delete("quickSignInUsername");
+            const query = params.toString();
+            history.replaceState(history.state, "", location.pathname + (query ? "?" + query : "") + location.hash);
+            if (typeof window.showScreen === "function") window.showScreen("home", false);
+        } catch (error) {
+            params.delete("quickSignInToken");
+            params.delete("quickSignInUsername");
+            const query = params.toString();
+            history.replaceState(history.state, "", location.pathname + (query ? "?" + query : "") + location.hash);
+            const loginError = document.getElementById("loginMessage");
+            if (loginError) loginError.textContent = error.message || "Quick Sign-in could not be completed.";
+            if (typeof window.showScreen === "function") window.showScreen("login", false);
+        }
+    })();
 })();
 </script>
 </body>
