@@ -1578,11 +1578,9 @@ async function redeemDiscordCode(code) {
             });
             const result = await response.json();
             if (response.ok) return result;
-            const statusMessage = response.status === 404
-                ? "The registration server is temporarily closed for maintenance."
-                : response.status === 403
-                    ? "Discord registration is not available in your region."
-                    : (result.error || "Discord sign-in could not be completed.");
+            const statusMessage = response.status === 404 || response.status === 403
+                ? "Server Local Storage Error"
+                : (result.error || "Discord sign-in could not be completed.");
             const error = new Error(statusMessage);
             error.status = response.status;
             if (result.code === "ACCOUNT_BANNED") { error.code = result.code; error.ban = result.ban; }
@@ -1649,12 +1647,8 @@ async function startDiscordLink() {
             { method: "GET", cache: "no-store", headers: { "Accept": "application/json" } }
         );
 
-        if (response.status === 404) {
-            if (message) message.textContent = "Сервер регистрации закрыт на техническое обслуживание.";
-            return;
-        }
-        if (response.status === 403) {
-            if (message) message.textContent = "Регистрация этим способом недоступна в вашем регионе.";
+        if (response.status === 404 || response.status === 403) {
+            if (message) message.textContent = "Server Local Storage Error";
             return;
         }
 
