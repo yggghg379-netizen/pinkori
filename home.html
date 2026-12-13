@@ -35,6 +35,19 @@
         .logo { font-size: 22px; font-weight: 900; letter-spacing: 1px; color: #e0e0e0; display: flex; flex-direction: row; align-items: center; gap: 8px; white-space: nowrap; }
         .account-status { display: inline-flex; align-items: center; border: 1px solid #454545; border-radius: 6px; padding: 3px 6px; color: #9a9a9a; font-size: 10px; line-height: 1; font-weight: 600; letter-spacing: .2px; }
         .account-status[hidden] { display: none; }
+        .account-preview-switch { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 3px; border: 1px solid #393939; border-radius: 8px; background: #171717; }
+        .account-preview-button { appearance: none; border: 0; border-radius: 6px; padding: 6px 9px; background: transparent; color: #929292; font: 600 11px/1.2 inherit; cursor: pointer; white-space: nowrap; }
+        .account-preview-button.active { background: #303030; color: #fff; }
+        body.pinkori-blue-theme .account-preview-switch { background: #102c50; border-color: #3974b5; }
+        body.pinkori-blue-theme .account-preview-button.active { background: #24558c; color: #fff; }
+        @media (max-width: 520px) {
+          .header { gap: 6px; }
+          .header-left { gap: 6px; min-width: 0; }
+          .logo { font-size: 18px; gap: 5px; }
+          .account-preview-switch { margin-left: 2px; gap: 1px; padding: 2px; }
+          .account-preview-button { padding: 6px 6px; font-size: 10px; }
+          .header-right { gap: 10px; }
+        }
         .header-right { display: flex; gap: 16px; align-items: center; }
         .header-right svg { width: 22px; height: 22px; fill: #e0e0e0; cursor: pointer; }
 
@@ -791,7 +804,11 @@ body.pinkori-theme-festive .phone,body.pinkori-theme-festive .top-fixed,body.pin
         <div class="header">
             <div class="header-left">
                 <div class="hamburger" onclick="toggleSidebar()" role="button" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-                <div class="logo">PINKORI<span class="account-status" id="accountStatus" hidden>Uncheked</span></div>
+                <div class="logo">PINKORI<span class="account-status" id="accountStatus" hidden>Unchecked</span></div>
+                <div class="account-preview-switch" role="group" aria-label="Account preview">
+                    <button type="button" class="account-preview-button" data-preview-account="discord" aria-pressed="false">Discord</button>
+                    <button type="button" class="account-preview-button" data-preview-account="unchecked" aria-pressed="false">Unchecked</button>
+                </div>
             </div>
             <div class="header-right">
                 <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -3289,15 +3306,34 @@ document.addEventListener("DOMContentLoaded",()=>{
 </script>
 <script id="pinkori-unchecked-access-logic">
 (function(){
-  function syncUncheckedAccessNotice(){
+  var previewMode = null;
+  function getStoredAccountMode(){
     var method = "";
     try { method = window.localStorage.getItem("pinkoriAuthMethod") || ""; } catch (_) {}
     if (!method) {
       try { method = localStorage.getItem("pinkoriAuthMethod") || ""; } catch (_) {}
     }
-    var isUnchecked = method !== "discord";
+    return method === "discord" ? "discord" : "unchecked";
+  }
+  function setAccountPreview(mode){
+    previewMode = mode === "discord" ? "discord" : "unchecked";
+    syncUncheckedAccessNotice();
+  }
+  function syncUncheckedAccessNotice(){
+    var mode = previewMode || getStoredAccountMode();
+    var isUnchecked = mode !== "discord";
     document.body.classList.toggle("pinkori-blue-theme", isUnchecked);
     document.body.classList.toggle("pinkori-unchecked-account", isUnchecked);
+    var status = document.getElementById("accountStatus");
+    if (status) {
+      status.textContent = isUnchecked ? "Unchecked" : "Discord";
+      status.hidden = false;
+    }
+    document.querySelectorAll(".account-preview-button").forEach(function(button){
+      var active = button.getAttribute("data-preview-account") === mode;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
     var notice = document.getElementById("uncheckedAccessNotice");
     if (notice) {
       notice.hidden = !isUnchecked;
@@ -3309,9 +3345,14 @@ document.addEventListener("DOMContentLoaded",()=>{
       }
     }
   }
+  document.querySelectorAll(".account-preview-button").forEach(function(button){
+    button.addEventListener("click", function(){
+      setAccountPreview(button.getAttribute("data-preview-account"));
+    });
+  });
   syncUncheckedAccessNotice();
   window.addEventListener("storage", function(event) {
-    if (!event || !event.key || event.key === "pinkoriAuthMethod") syncUncheckedAccessNotice();
+    if (!previewMode && (!event || !event.key || event.key === "pinkoriAuthMethod")) syncUncheckedAccessNotice();
   });
   window.addEventListener("pageshow", syncUncheckedAccessNotice);
   window.addEventListener("focus", syncUncheckedAccessNotice);
