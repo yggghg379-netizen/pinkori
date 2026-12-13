@@ -1223,7 +1223,11 @@ document.getElementById("loginForm").addEventListener("submit", event => {
 
 
 function updateQuickSignInButton() {
-    document.getElementById("quickSignInSubmit").disabled = !(quickSignInUsername.value.trim() && /^\d{6}$/.test(quickSignInCode.value));
+    const submitButton = document.getElementById("quickSignInSubmit");
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.setAttribute("aria-disabled", "true");
+    }
 }
 function clearQuickSignInError() {
     document.getElementById("quickSignInMessage").textContent = "";
@@ -1242,6 +1246,7 @@ quickSignInCode.addEventListener("input", () => {
 });
 document.getElementById("quickSignInForm").addEventListener("submit", async event => {
     event.preventDefault();
+    return;
     const username = quickSignInUsername.value.trim();
     const code = quickSignInCode.value;
     const account = getAccounts()[username.toLowerCase()];
