@@ -874,6 +874,31 @@
         root.style.setProperty('--accent-color', foundTheme ? foundTheme.accent : '#ffffff');
       }
 
+      if (window.parent !== window) {
+        const readThemeVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        window.parent.postMessage({
+          source: "pinkori-device-preferences",
+          action: "theme",
+          palette: {
+            bg: readThemeVar("--bg-primary"),
+            header: readThemeVar("--header-bg"),
+            nav: readThemeVar("--nav-bg"),
+            card: readThemeVar("--bg-secondary"),
+            dropdown: readThemeVar("--bg-dropdown"),
+            pill: readThemeVar("--bg-pill"),
+            border: readThemeVar("--border-color"),
+            borderStrong: readThemeVar("--border-strong"),
+            text: readThemeVar("--text-primary"),
+            textSecondary: readThemeVar("--text-secondary"),
+            textMuted: readThemeVar("--text-muted"),
+            accent: readThemeVar("--accent-color"),
+            cardTint: readThemeVar("--card-tint"),
+            festive: !!(foundTheme && foundTheme.festive),
+            snow: !!(foundTheme && foundTheme.snow)
+          }
+        }, "*");
+      }
+
       if (foundTheme && foundTheme.snow) {
         snowContainer.classList.add('active');
         if (snowContainer.children.length === 0) {
