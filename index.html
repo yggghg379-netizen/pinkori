@@ -744,7 +744,8 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
 
             <button type="submit" class="btn btn-signin" id="signInButton" disabled>Sign In</button>
             <p class="auth-message" id="loginMessage" role="alert"></p>
-            <button type="button" class="btn btn-quick" style="background:#2563eb !important;color:#fff !important;border:1px solid #2563eb !important;" disabled aria-disabled="true">Log in with Quick Sign-in</button>
+            <p id="quickSignInServerError" role="alert" style="display:none;color:#d9534f;text-align:center;margin:0 0 8px;font-size:13px;">Server error: Quick Sign-in is temporarily unavailable.</p>
+            <button type="button" class="btn btn-quick" id="loginQuickSignInButton" style="background:#555 !important;color:#fff !important;border:1px solid #666 !important;" disabled aria-disabled="true">Log in with Quick Sign-in</button>
         </form>
 
 
@@ -1663,6 +1664,65 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
 } else {
     restoreSession().then(restored => { if (!restored) showScreen("main", false); }).catch(error => { console.error("PINKORI session restore failed:", error); dismissPinkoriModerationWindow(); });
 }
+</script>
+
+<script>
+(function () {
+    const quickSignInUrl = "https://log-in-Quick-Sign-in.vercel.app";
+    const button = document.getElementById("loginQuickSignInButton");
+    const error = document.getElementById("quickSignInServerError");
+    if (!button || !error) return;
+
+    function setUnavailable() {
+        button.disabled = true;
+        button.setAttribute("aria-disabled", "true");
+        button.style.setProperty("background", "#555", "important");
+        button.style.setProperty("border-color", "#666", "important");
+        error.style.display = "block";
+    }
+
+    function setAvailable() {
+        button.disabled = false;
+        button.setAttribute("aria-disabled", "false");
+        button.style.setProperty("background", "#2563eb", "important");
+        button.style.setProperty("border-color", "#2563eb", "important");
+        error.style.display = "none";
+    }
+
+    async function checkQuickSignInServer() {
+        button.disabled = true;
+        button.setAttribute("aria-disabled", "true");
+        button.style.setProperty("background", "#555", "important");
+        button.style.setProperty("border-color", "#666", "important");
+        error.style.display = "none";
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 7000);
+        try {
+            await fetch(quickSignInUrl, {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store",
+                redirect: "follow",
+                signal: controller.signal
+            });
+            setAvailable();
+            return true;
+        } catch (e) {
+            setUnavailable();
+            return false;
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    button.addEventListener("click", async function () {
+        if (button.disabled) return;
+        const available = await checkQuickSignInServer();
+        if (available) window.location.assign(quickSignInUrl);
+    });
+
+    checkQuickSignInServer();
+})();
 </script>
 </body>
 </html>
