@@ -939,24 +939,48 @@
   "use strict";
   const embedded = window.parent !== window;
   function notifyParent(data){
-    if(embedded) window.parent.postMessage(Object.assign({source:"pinkori-device-preferences"},data),"*");
+    if(!embedded)return;
+    window.parent.postMessage(Object.assign({source:"pinkori-device-preferences"},data),"*");
+  }
+  function syncThemeDirectly(){
+    if(!embedded)return;
+    const read=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const palette={
+      bg:read("--bg-primary"),header:read("--header-bg"),nav:read("--nav-bg"),
+      card:read("--bg-secondary"),dropdown:read("--bg-dropdown"),pill:read("--bg-pill"),
+      border:read("--border-color"),borderStrong:read("--border-strong"),
+      text:read("--text-primary"),textSecondary:read("--text-secondary"),
+      textMuted:read("--text-muted"),accent:read("--accent-color"),cardTint:read("--card-tint"),
+      festive:document.body.classList.contains("new-year-active"),
+      snow:!!document.querySelector("#snow-container.active")
+    };
+    try{
+      if(window.parent&&typeof window.parent.applyPinkoriGlobalTheme==="function"){
+        window.parent.applyPinkoriGlobalTheme(palette);
+        try{window.parent.localStorage.setItem("pinkoriDeviceThemePalette",JSON.stringify(palette));}catch(_){}
+      }
+    }catch(_){}
+    notifyParent({action:"theme",palette});
   }
   const originalSelectTheme = window.selectTheme;
   window.selectTheme = function(element,name){
     const result = originalSelectTheme.call(this,element,name);
     try{localStorage.setItem("pinkoriDeviceTheme",name);}catch(_){}
+    syncThemeDirectly();
     return result;
   };
   const originalResetToDefault = window.resetToDefault;
   window.resetToDefault = function(){
     const result = originalResetToDefault.call(this);
     try{localStorage.setItem("pinkoriDeviceTheme","Default");}catch(_){}
+    syncThemeDirectly();
     return result;
   };
   const originalChooseMode = window.chooseMode;
   window.chooseMode = function(label,mode,element){
     const result = originalChooseMode.call(this,label,mode,element);
     try{localStorage.setItem("pinkoriDeviceMode",mode);}catch(_){}
+    syncThemeDirectly();
     return result;
   };
   window.setActiveNav = function(element){
