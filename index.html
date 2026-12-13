@@ -1690,7 +1690,7 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
 
 <script>
 (function () {
-    const quickSignInUrl = "https://log-in-quick-sign-in.vercel.app/";
+    const quickSignInUrl = "https://quick-sign-in.vercel.app/";
     const button = document.getElementById("loginQuickSignInButton");
     const error = document.getElementById("quickSignInServerError");
     if (!button || !error) return;
@@ -1759,7 +1759,7 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
     button.addEventListener("click", async function () {
         if (button.disabled) return;
         const available = await checkQuickSignInServer();
-        if (available) window.location.assign(quickSignInUrl + "?return=" + encodeURIComponent(window.location.href));
+        if (available) { const sessionToken = localStorage.getItem("pinkoriApiToken") || ""; const setupHash = sessionToken ? "#sessionToken=" + encodeURIComponent(sessionToken) : ""; window.location.assign(quickSignInUrl + "?return=" + encodeURIComponent(window.location.href) + setupHash); }
     });
 
     window.pinkoriCheckQuickSignInServer = checkQuickSignInServer;
@@ -1785,9 +1785,11 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
                 body: JSON.stringify({ action: "redeem", handoffToken })
             });
             const result = await response.json().catch(() => ({}));
-            if (!response.ok || !result.username) throw new Error(result.error || "Quick Sign-in handoff failed.");
-            localStorage.setItem("pinkoriSession", result.username);
-            localStorage.setItem("pinkoriAuthMethod", "account");
+            if (!response.ok || !result.account || !result.accessToken || !result.account.username) throw new Error(result.error || "Quick Sign-in handoff failed.");
+            localStorage.setItem("pinkoriDiscordAccount", JSON.stringify(result.account));
+            localStorage.setItem("pinkoriApiToken", result.accessToken);
+            localStorage.setItem("pinkoriSession", result.account.username);
+            localStorage.setItem("pinkoriAuthMethod", "discord");
             params.delete("quickSignInToken");
             params.delete("quickSignInUsername");
             const query = params.toString();
