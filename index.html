@@ -579,6 +579,7 @@
 }
 #quickSignInScreen .input-field::placeholder { color: #aaa !important; }
 #quickSignInScreen .footer-links a { color: #8ba4ff !important; }
+#quickSignInSubmit { pointer-events: none !important; }
 body.quick-signin-active .bg-cards,
 body.quick-signin-active #clientMainScreen,
 body.quick-signin-active #loginBackgroundCards { display: none !important; }
@@ -743,7 +744,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
 
             <button type="submit" class="btn btn-signin" id="signInButton" disabled>Sign In</button>
             <p class="auth-message" id="loginMessage" role="alert"></p>
-            <button type="button" class="btn btn-quick" onclick="openQuickSignInForm('login')">Quick Sign-in</button>
+            <button type="button" class="btn btn-quick" disabled aria-disabled="true">Quick Sign-in</button>
         </form>
 
 
@@ -766,7 +767,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
         <button class="close-btn" aria-label="Back" onclick="showScreen('create')">‹</button>
         <div class="logo-container"><div class="logo">PINKORI</div></div>
         <div class="form-container" style="text-align:center;">
-            <button type="button" class="btn-submit" style="width:100%;margin:0;" onclick="openQuickSignInForm('quick-signin-register')">Open Quick Sign-in</button>
+            <button type="button" class="btn-submit" style="width:100%;margin:0;" disabled aria-disabled="true">Open Quick Sign-in</button>
         </div>
     </section>
 
@@ -774,7 +775,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
         <button class="close-btn" aria-label="Back" onclick="showScreen('login')">‹</button>
         <div class="logo-container"><div class="logo">PINKORI</div></div>
         <div class="form-container" style="text-align:center;">
-            <button type="button" class="btn" style="width:100%;background:#555;color:#fff;border:1px solid #666;margin:0;" onclick="openQuickSignInForm('quick-signin-login')">Log in with Quick Sign-in</button>
+            <button type="button" class="btn" style="width:100%;background:#555;color:#fff;border:1px solid #666;margin:0;" disabled aria-disabled="true">Log in with Quick Sign-in</button>
         </div>
     </section>
 
@@ -784,7 +785,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
         <form class="form-container" id="quickSignInForm">
             <div class="input-group"><input type="text" class="input-field" id="quickSignInUsername" placeholder="Username" autocomplete="username" maxlength="24"></div>
             <div class="input-group"><input type="password" class="input-field" id="quickSignInCode" placeholder="6-digit Quick Code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></div>
-            <button type="submit" class="btn btn-signin" id="quickSignInSubmit" disabled>Quick Sign-in</button>
+            <button type="submit" class="btn btn-signin" id="quickSignInSubmit" disabled aria-disabled="true">Quick Sign-in</button>
             <p class="auth-message" id="quickSignInMessage" role="alert"></p>
         </form>
     </section>
@@ -903,7 +904,7 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
 
         <!-- Добавлен класс app-link и убран target="_blank" -->
         <div class="footer-links">
-            <a href="#quick-signin" class="btn-submit" style="display:block;text-align:center;text-decoration:none;margin:12px 0;background:#2563eb;color:#fff;border:1px solid #2563eb;" onclick="openQuickSignInForm('create'); return false;">Open Quick Sign-in</a>
+            <a href="#quick-signin" class="btn-submit" style="display:block;text-align:center;text-decoration:none;margin:12px 0;background:#2563eb;color:#fff;border:1px solid #2563eb;" onclick="return false;" aria-disabled="true" tabindex="-1">Open Quick Sign-in</a>
             <a href="#login" onclick="showScreen('login'); return false;">Log In</a>
             <a href="https://pinkori-terms.vercel.app/user-terms.html" class="app-link">Terms</a>
             <a href="https://pinkori-terms.vercel.app/privacy-cookie-policy.html" class="app-link">Privacy</a>
