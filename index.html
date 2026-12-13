@@ -1712,7 +1712,13 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
         button.disabled = false;
         button.setAttribute("aria-disabled", "false");
         button.style.setProperty("background", "#2563eb", "important");
+        button.style.setProperty("background-color", "#2563eb", "important");
+        button.style.setProperty("color", "#fff", "important");
+        button.style.setProperty("border", "1px solid #2563eb", "important");
         button.style.setProperty("border-color", "#2563eb", "important");
+        button.style.setProperty("box-shadow", "none", "important");
+        button.style.setProperty("opacity", "1", "important");
+        button.style.setProperty("filter", "none", "important");
         error.style.display = "none";
     }
 
@@ -1758,6 +1764,10 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
 
     window.pinkoriCheckQuickSignInServer = checkQuickSignInServer;
     checkQuickSignInServer();
+    window.addEventListener("pageshow", checkQuickSignInServer);
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") checkQuickSignInServer();
+    });
 })();
 </script>
 
