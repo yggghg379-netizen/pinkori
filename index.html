@@ -1677,8 +1677,13 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
     function setUnavailable() {
         button.disabled = true;
         button.setAttribute("aria-disabled", "true");
-        button.style.setProperty("background", "#555", "important");
-        button.style.setProperty("border-color", "#666", "important");
+        button.style.setProperty("background", "#666", "important");
+        button.style.setProperty("background-color", "#666", "important");
+        button.style.setProperty("color", "#fff", "important");
+        button.style.setProperty("border", "1px solid #777", "important");
+        button.style.setProperty("box-shadow", "none", "important");
+        button.style.setProperty("opacity", "1", "important");
+        button.style.setProperty("filter", "grayscale(1)", "important");
         error.style.display = "block";
     }
 
@@ -1693,8 +1698,13 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
     async function checkQuickSignInServer() {
         button.disabled = true;
         button.setAttribute("aria-disabled", "true");
-        button.style.setProperty("background", "#555", "important");
-        button.style.setProperty("border-color", "#666", "important");
+        button.style.setProperty("background", "#666", "important");
+        button.style.setProperty("background-color", "#666", "important");
+        button.style.setProperty("color", "#fff", "important");
+        button.style.setProperty("border", "1px solid #777", "important");
+        button.style.setProperty("box-shadow", "none", "important");
+        button.style.setProperty("opacity", "1", "important");
+        button.style.setProperty("filter", "grayscale(1)", "important");
         error.style.display = "none";
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 7000);
