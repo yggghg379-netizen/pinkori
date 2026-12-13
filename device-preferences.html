@@ -924,7 +924,7 @@
   if (exclusiveHeader) exclusiveHeader.insertAdjacentElement("afterend", notice);
 
   function notifyParent(data){
-    if(embedded) window.parent.postMessage(Object.assign({source:"pinkori-device-preferences"},data),parentOrigin);
+    if(embedded) window.parent.postMessage(Object.assign({source:"pinkori-device-preferences"},data),"*");
   }
   function requireVerifiedEmail(){
     if(emailVerified) return true;
@@ -1028,7 +1028,7 @@
   }
 
   const backButton=document.querySelector(".header .icon-btn");
-  if(backButton) backButton.onclick=function(){notifyParent({action:"back"});};
+  if(backButton) backButton.onclick=function(event){event.preventDefault();event.stopPropagation();if(embedded){notifyParent({action:"back"});}else{history.back();}};
   loadVerifiedEmail();
   updateThemeAccess();
 })();
