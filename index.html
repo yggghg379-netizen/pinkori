@@ -1245,7 +1245,7 @@ document.getElementById("loginForm").addEventListener("submit", event => {
 function updateQuickSignInButton() {
     const submitButton = document.getElementById("quickSignInSubmit");
     if (!submitButton) return;
-    const valid = /^[A-Za-z]{1,24}$/.test(quickSignInUsername.value.trim()) && /^\\d{6}$/.test(quickSignInCode.value);
+    const valid = /^[A-Za-z]{1,24}$/.test(quickSignInUsername.value.trim()) && /^[0-9]{6}$/.test(quickSignInCode.value);
     submitButton.disabled = !valid;
     submitButton.setAttribute("aria-disabled", String(!valid));
 }
@@ -1270,7 +1270,7 @@ document.getElementById("quickSignInForm").addEventListener("submit", async even
     const code = quickSignInCode.value;
     const message = document.getElementById("quickSignInMessage");
     clearQuickSignInError();
-    if (!/^[A-Za-z]{1,24}$/.test(username) || !/^\\d{6}$/.test(code)) {
+    if (!/^[A-Za-z]{1,24}$/.test(username) || !/^[0-9]{6}$/.test(code)) {
         message.textContent = "Enter your username and 6-digit Quick Code.";
         updateQuickSignInButton();
         return;
@@ -1730,13 +1730,16 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 7000);
         try {
-            await fetch(quickSignInUrl, {
+            const response = await fetch(quickSignInUrl + "api/health", {
                 method: "GET",
-                mode: "no-cors",
+                mode: "cors",
                 cache: "no-store",
                 redirect: "follow",
                 signal: controller.signal
             });
+            if (!response.ok) throw new Error("Quick Sign-in health check failed.");
+            const health = await response.json();
+            if (!health || health.ok !== true) throw new Error("Quick Sign-in is unavailable.");
             setAvailable();
             return true;
         } catch (e) {
