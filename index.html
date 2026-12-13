@@ -1115,7 +1115,7 @@ function validateCreateAccount() {
     const lengthValid = password.length >= 8;
     const numberValid = /\d/.test(password);
     const specialValid = /[^A-Za-z0-9]/.test(password);
-    const birthdayValid = /^\d{4}-\d{2}-\d{2}$/.test(birthdayInput.dataset.date || "");
+    const birthdayValid = /^\d{4}-\d{2}-\d{2}$/.test(birthdayInput.value || "");
     const quickCode = createQuickCodeInput.value;
     const quickCodeValid = /^\d{6}$/.test(quickCode);
     const quickCodeMatch = quickCodeValid && confirmQuickCodeInput.value === quickCode;
@@ -1144,16 +1144,16 @@ createUsernameInput.addEventListener("input", validateCreateAccount);
 createPasswordInput.addEventListener("input", validateCreateAccount);
 createQuickCodeInput.addEventListener("input", () => { createQuickCodeInput.value=createQuickCodeInput.value.replace(/\D/g,"").slice(0,6); validateCreateAccount(); });
 confirmQuickCodeInput.addEventListener("input", () => { confirmQuickCodeInput.value=confirmQuickCodeInput.value.replace(/\D/g,"").slice(0,6); validateCreateAccount(); });
-birthdayInput.addEventListener("input", validateCreateAccount);\nbirthdayInput.addEventListener("change", validateCreateAccount);
-// Calendar writes the selected date directly to the input's dataset.
-const birthdayObserver = new MutationObserver(validateCreateAccount);
-birthdayObserver.observe(birthdayInput, { attributes:true, attributeFilter:["value"] });
+birthdayInput.addEventListener("input", validateCreateAccount);
+birthdayInput.addEventListener("change", validateCreateAccount);
 
 genderButtons.forEach((button, index) => {
     button.addEventListener("click", () => {
+        const nextGender = index === 0 ? "Female" : "Male";
+        if (selectedGender === nextGender) { selectedGender = ""; button.classList.remove("selected"); return; }
         genderButtons.forEach(item => item.classList.remove("selected"));
         button.classList.add("selected");
-        selectedGender = index === 0 ? "Female" : "Male";
+        selectedGender = nextGender;
     });
 });
 
