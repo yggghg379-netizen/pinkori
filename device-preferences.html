@@ -929,6 +929,18 @@
     function setActiveNav(el) {
       document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
       el.classList.add('active');
+
+      const page = el.querySelector('span')?.textContent?.trim().toLowerCase();
+      if (page === 'home' || page === 'charts') {
+        const integration = document.getElementById('pinkori-device-preferences-integration');
+        if (integration) {
+          window.parent.postMessage({
+            source: 'pinkori-device-preferences',
+            action: 'navigate',
+            page
+          }, '*');
+        }
+      }
     }
 
     renderThemes('dynamic');
