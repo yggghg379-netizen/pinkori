@@ -688,6 +688,36 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
  #pinkoriBanScreen h1{font-size:19px}
 }
 </style>
+<style id="pinkori-create-account-reference-design">
+#createScreen{background:#1c1d22;color:#fff;min-height:100vh;min-height:100svh;overflow-y:auto;overflow-x:hidden}
+#createScreen .header{position:relative;display:flex;align-items:center;justify-content:center;height:64px;min-height:64px;padding:0 20px;border-bottom:1px solid rgba(255,255,255,.1);background:#1c1d22;z-index:10}
+#createScreen .header-title{font-size:20px;font-weight:500;letter-spacing:.5px}
+#createScreen .pinkori-create-content{flex:1;display:flex;flex-direction:column;width:100%;max-width:440px;margin:0 auto;padding:30px 20px 34px;position:relative;z-index:5}
+#createScreen .input-group{margin-bottom:22px;display:flex;flex-direction:column}
+#createScreen .input-label{font-size:14px;color:#e0e0e0;margin-bottom:8px;font-weight:400}
+#createScreen .input-wrapper{position:relative;width:100%}
+#createScreen .input-field{width:100%;padding:16px 18px;background:#0f0f11;border:none;border-radius:8px;color:#fff;font-size:16px;outline:none;appearance:none}
+#createScreen .input-field::placeholder{color:#8a8a8a}
+#createScreen input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);cursor:pointer;opacity:.8}
+#createScreen .eye-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);cursor:pointer;color:#bdbdbd;background:none;border:none;padding:0;display:flex;align-items:center;justify-content:center;min-height:0}
+#createScreen .gender-group{display:flex;border:1px solid #fff;border-radius:8px;overflow:hidden;margin-top:5px;background:#0f0f11}
+#createScreen .gender-btn{flex:1;background:transparent;border:none;color:#fff;padding:14px 0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;min-height:52px}
+#createScreen .gender-btn:hover{background:rgba(255,255,255,.05)}
+#createScreen .gender-btn:first-child{border-right:1px solid #fff}
+#createScreen .gender-btn.selected{background:#3951ae}
+#createScreen .btn-submit{width:100%;padding:16px;margin-top:0;background:#3951ae;color:rgba(255,255,255,.5);border:none;border-radius:8px;font-size:17px;font-weight:600;cursor:not-allowed;transition:background-color .18s ease;min-height:54px}
+#createScreen .btn-submit.ready{cursor:pointer;color:#fff;box-shadow:0 0 18px rgba(57,81,174,.7);background:#3951ae}
+#createScreen .btn-submit:disabled{background:#3951ae;color:rgba(255,255,255,.5);opacity:1}
+#createScreen .auth-message{min-height:18px;margin-top:8px;color:#ff7777;font-size:13px;line-height:1.35;text-align:center}
+#createScreen .terms-text{font-size:13px;text-align:center;color:#bdbdbd;line-height:1.4;margin-top:16px;padding:0 10px}
+#createScreen .field-requirements{font-size:12px;line-height:1.5;color:#8a8a8a;margin-top:6px}
+#createScreen .field-requirements .requirement{display:block}
+#createScreen .field-requirements .requirement.good{color:#83c995}
+#createScreen .field-requirements .requirement.bad{color:#ff7777}
+#createScreen .footer-links{display:flex;justify-content:center;gap:22px;margin-top:18px}
+#createScreen .footer-links a{color:#bdbdbd;font-size:13px}
+@media(max-width:420px){#createScreen .pinkori-create-content{padding:26px 20px max(28px,env(safe-area-inset-bottom))}}
+</style>
 </head>
 <body>
 <div id="pinkoriBanScreen" role="dialog" aria-modal="true"><div class="ban-card"><div class="ban-label">PINKORI ACCOUNT MODERATION</div><div class="ban-user-pill">Account: <strong id="pinkoriBanUsername">—</strong></div><h1 id="pinkoriBanTitle">Checking account status</h1><p id="pinkoriBanDescription">Please wait while your account status is verified.</p><div class="ban-meta"><div><b>Review date:</b> <span id="pinkoriBanDate">—</span></div><div><b>Moderator note:</b> <span id="pinkoriBanNote">—</span></div></div><div class="ban-reason" id="pinkoriBanReason" style="display:none"><div><b>Reason:</b> <span id="pinkoriBanReasonText"></span></div><div id="pinkoriBanEvidenceRow"><b>Offensive item:</b> <span id="pinkoriBanEvidence"></span></div></div><p id="pinkoriBanExpiry"></p><p class="ban-appeal">If you believe this moderation action was issued by mistake, contact <a id="pinkoriBanSupport" href="https://pinkori.vercel.app/" target="_blank" rel="noopener">PINKORI Support</a>.</p><button id="pinkoriBanRetry" type="button" style="display:none">Check Again</button></div></div>
@@ -812,108 +842,80 @@ button,a,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:ma
     <section class="create-screen app-screen screen-hidden" id="createScreen">
     <header class="header">
         <button class="close-btn" aria-label="Close" onclick="showScreen('main')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="18" x2="18" y2="6"></line></svg>
         </button>
-        <div class="header-title">Create Account</div>
+        <div class="header-title">Создать аккаунт</div>
     </header>
-
-    <main class="content">
-        
+    <main class="content pinkori-create-content">
         <div class="input-group">
-            <label class="input-label">Birthday</label>
-            <div class="input-wrapper birthday-picker">
-                <input type="text" class="input-field" id="birthdayInput" placeholder="Select date" readonly autocomplete="off" aria-haspopup="dialog" aria-expanded="false">
-                <div class="birthday-calendar" id="birthdayCalendar" role="dialog" aria-label="Choose your birthday">
-                    <div class="birthday-calendar-top">
-                        <button type="button" id="birthdayPrev" aria-label="Previous month">‹</button>
-                        <select id="birthdayMonth" aria-label="Month"></select>
-                        <select id="birthdayYear" aria-label="Year"></select>
-                        <button type="button" id="birthdayNext" aria-label="Next month">›</button>
-                    </div>
-                    <div class="birthday-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
-                    <div class="birthday-days" id="birthdayDays"></div>
-                </div>
+            <label class="input-label" for="birthdayInput">Дата рождения</label>
+            <div class="input-wrapper">
+                <input type="date" class="input-field" id="birthdayInput" aria-label="Дата рождения" autocomplete="bday">
             </div>
         </div>
-
         <div class="input-group">
-            <label class="input-label">Username</label>
+            <label class="input-label" for="createUsernameInput">Имя игрока</label>
             <div class="input-wrapper">
-                <input type="text" class="input-field" id="createUsernameInput" placeholder="Don't use your real name" autocomplete="username" maxlength="24">
+                <input type="text" class="input-field" id="createUsernameInput" placeholder="Не используйте настоящее имя" autocomplete="username" maxlength="24">
             </div>
             <div class="field-requirements" id="usernameRequirements">
-                <span class="requirement" data-check="letters">English letters only (A-Z).</span>
-                <span class="requirement" data-check="unique">Username must be unique.</span>
+                <span class="requirement" data-check="letters">Только английские буквы, минимум 3 символа.</span>
+                <span class="requirement" data-check="unique">Это имя должно быть свободно.</span>
             </div>
         </div>
-
         <div class="input-group">
-            <label class="input-label">Password</label>
+            <label class="input-label" for="createPasswordInput">Пароль</label>
             <div class="input-wrapper">
-                <input type="password" class="input-field" id="createPasswordInput" placeholder="At least 8 characters" autocomplete="new-password">
-                <button type="button" class="eye-icon" onclick="toggleCreatePassword()">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
+                <input type="password" class="input-field" id="createPasswordInput" placeholder="Минимум 8 символов" autocomplete="new-password">
+                <button type="button" class="eye-icon" onclick="toggleCreatePassword()" aria-label="Показать пароль">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                 </button>
             </div>
             <div class="field-requirements" id="passwordRequirements">
-                <span class="requirement" data-check="length">At least 8 characters.</span>
-                <span class="requirement" data-check="number">At least one number.</span>
-                <span class="requirement" data-check="special">At least one special character.</span>
+                <span class="requirement" data-check="length">Минимум 8 символов.</span>
+                <span class="requirement" data-check="number">Нужна хотя бы одна цифра.</span>
+                <span class="requirement" data-check="special">Нужен специальный символ.</span>
             </div>
         </div>
-
         <div class="input-group">
-            <label class="input-label">Quick Code</label>
-            <input type="password" class="input-field" id="createQuickCodeInput" placeholder="Create a 6-digit code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
-            <div class="field-requirements" id="quickCodeRequirements"><span class="requirement" data-check="length">Enter exactly 6 digits.</span><span class="requirement" data-check="match">Codes must match.</span></div>
+            <label class="input-label" for="createQuickCodeInput">Quick Code</label>
+            <div class="input-wrapper">
+                <input type="password" class="input-field" id="createQuickCodeInput" placeholder="Создайте код из 6 цифр" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
+            </div>
+            <div class="field-requirements" id="quickCodeRequirements">
+                <span class="requirement" data-check="length">Введите ровно 6 цифр.</span>
+                <span class="requirement" data-check="match">Коды должны совпадать.</span>
+            </div>
         </div>
         <div class="input-group">
-            <label class="input-label">Confirm Quick Code</label>
-            <input type="password" class="input-field" id="confirmQuickCodeInput" placeholder="Enter the 6-digit code again" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
+            <label class="input-label" for="confirmQuickCodeInput">Подтвердите Quick Code</label>
+            <div class="input-wrapper">
+                <input type="password" class="input-field" id="confirmQuickCodeInput" placeholder="Повторите код из 6 цифр" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password">
+            </div>
         </div>
-
         <div class="input-group">
-            <label class="input-label">Gender (optional)</label>
+            <label class="input-label">Пол (необязательно)</label>
             <div class="gender-group">
-                <button type="button" class="gender-btn" aria-label="Female">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="7" r="3.5"></circle>
-                        <path d="M8 11 L12 20 L16 11 Z"></path>
-                    </svg>
+                <button type="button" class="gender-btn" data-gender="female" aria-label="Женский">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"></circle><path d="M8 11 L12 20 L16 11 Z"></path></svg>
                 </button>
-                <button type="button" class="gender-btn" aria-label="Male">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="7" r="3.5"></circle>
-                        <path d="M9 11 L9 20 M15 11 L15 20 M9 20 L15 20"></path>
-                    </svg>
+                <button type="button" class="gender-btn" data-gender="male" aria-label="Мужской">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3.5"></circle><path d="M9 11 L9 20 M15 11 L15 20 M9 20 L15 20"></path></svg>
                 </button>
             </div>
         </div>
-
-        <button type="button" class="btn-submit" id="createAccountSubmit" disabled>Create Account</button>
+        <button type="button" class="btn-submit" id="createAccountSubmit" disabled>Создать аккаунт</button>
         <p class="auth-message" id="createMessage" role="alert"></p>
-
-        <p class="terms-text">
-            By clicking Create Account, you are agreeing to the Terms of Use including the arbitration clause and you are acknowledging the Privacy Policy.
-        </p>
-
-        <!-- Добавлен класс app-link и убран target="_blank" -->
+        <p class="terms-text">Нажимая «Создать аккаунт», вы соглашаетесь с условиями использования платформы PINKORI.</p>
         <div class="footer-links">
             <a href="#login" onclick="showScreen('login'); return false;">Log In</a>
             <a href="https://pinkori-terms.vercel.app/user-terms.html" class="app-link">Terms</a>
             <a href="https://pinkori-terms.vercel.app/privacy-cookie-policy.html" class="app-link">Privacy</a>
         </div>
-
     </main>
-    </section>
+</section>
 
-    <section id="homeFrameScreen" aria-label="PINKORI Home">
+<section id="homeFrameScreen" aria-label="PINKORI Home">
         <iframe id="homeFrame" title="PINKORI Home"></iframe>
     </section>
 
@@ -1107,7 +1109,7 @@ function validateCreateAccount() {
     const username = createUsernameInput.value.trim();
     const accounts = getAccounts();
     const hasUsername = username.length > 0;
-    const lettersValid = /^[A-Za-z]+$/.test(username);
+    const lettersValid = /^[A-Za-z]{3,24}$/.test(username);
     const uniqueValid = lettersValid && !accounts[username.toLowerCase()];
     const password = createPasswordInput.value;
     const lengthValid = password.length >= 8;
@@ -1142,7 +1144,7 @@ createUsernameInput.addEventListener("input", validateCreateAccount);
 createPasswordInput.addEventListener("input", validateCreateAccount);
 createQuickCodeInput.addEventListener("input", () => { createQuickCodeInput.value=createQuickCodeInput.value.replace(/\D/g,"").slice(0,6); validateCreateAccount(); });
 confirmQuickCodeInput.addEventListener("input", () => { confirmQuickCodeInput.value=confirmQuickCodeInput.value.replace(/\D/g,"").slice(0,6); validateCreateAccount(); });
-birthdayInput.addEventListener("change", validateCreateAccount);
+birthdayInput.addEventListener("input", validateCreateAccount);\nbirthdayInput.addEventListener("change", validateCreateAccount);
 // Calendar writes the selected date directly to the input's dataset.
 const birthdayObserver = new MutationObserver(validateCreateAccount);
 birthdayObserver.observe(birthdayInput, { attributes:true, attributeFilter:["value"] });
@@ -1196,7 +1198,7 @@ createAccountButton.addEventListener("click", async () => {
             username,
             password: createPasswordInput.value,
             quickCodeHash,
-            birthday: birthdayInput.dataset.date,
+            birthday: birthdayInput.value,
             gender: selectedGender
         };
 
