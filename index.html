@@ -1157,7 +1157,7 @@ genderButtons.forEach((button, index) => {
     });
 });
 
-async function hashQuickCode(username, code) {
+async async function hashQuickCode(username, code) {
     const bytes = new TextEncoder().encode("PINKORI-QUICK-CODE:" + username.toLowerCase() + ":" + code);
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
