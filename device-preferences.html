@@ -979,7 +979,7 @@
     const result = originalSelectTheme.call(this,element,name);
     try{localStorage.setItem("pinkoriDeviceTheme",name);}catch(_){}
     syncThemeDirectly();
-    if(name === "New Year Magic" && window.parent !== window && typeof window.parent.pinkoriStartNewYearMusic === "function") window.parent.pinkoriStartNewYearMusic();
+    if(name === "New Year Magic" && window.parent !== window && window.parent.parent && typeof window.parent.parent.pinkoriStartNewYearMusic === "function") window.parent.parent.pinkoriStartNewYearMusic();
     return result;
   };
   const originalResetToDefault = window.resetToDefault;
