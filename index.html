@@ -1825,14 +1825,14 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
     raf=requestAnimationFrame(frame);
   }
   function sync(){
-    const target=enabled?(inGame?0.045:0.28):0;
+    const target=enabled?(inGame?0:0.28):0;
     if(enabled&&audio.paused){
       audio.play().then(()=>fade(target)).catch(()=>{});
     }else fade(target);
   }
   window.pinkoriStartNewYearMusic=function(){
     enabled=true;
-    const target=inGame?0.045:0.28;
+    const target=inGame?0:0.28;
     const p=audio.paused?audio.play():Promise.resolve();
     if(p&&typeof p.then==="function")p.then(()=>fade(target)).catch(()=>{});
     else fade(target);
