@@ -955,7 +955,6 @@
     window.parent.postMessage(Object.assign({source:"pinkori-device-preferences"},data),"*");
   }
   function syncThemeDirectly(){
-    if(!embedded)return;
     const read=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const palette={
       bg:read("--bg-primary"),header:read("--header-bg"),nav:read("--nav-bg"),
@@ -966,13 +965,10 @@
       festive:document.body.classList.contains("new-year-active"),
       snow:!!document.querySelector("#snow-container.active")
     };
-    try{
-      if(window.parent&&typeof window.parent.applyPinkoriGlobalTheme==="function"){
-        window.parent.applyPinkoriGlobalTheme(palette);
-        try{window.parent.localStorage.setItem("pinkoriDeviceThemePalette",JSON.stringify(palette));}catch(_){}
-      }
-    }catch(_){}
+    try{localStorage.setItem("pinkoriDeviceThemePalette",JSON.stringify(palette));}catch(_){}
+    try{if(window.parent&&typeof window.parent.applyPinkoriGlobalTheme==="function")window.parent.applyPinkoriGlobalTheme(palette);}catch(_){}
     notifyParent({action:"theme",palette});
+    try{if(window.top&&window.top!==window.parent)window.top.postMessage({source:"pinkori-device-preferences",action:"theme",palette},"*");}catch(_){};
   }
   const originalSelectTheme = window.selectTheme;
   window.selectTheme = function(element,name){
