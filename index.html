@@ -1854,7 +1854,7 @@ if (new URLSearchParams(window.location.search).has("discord_code")) {
 (function(){
   "use strict";
   function relay(palette){try{localStorage.setItem("pinkoriDeviceThemePalette",JSON.stringify(palette));}catch(_){}var auth=localStorage.getItem("pinkoriAuthMethod");var accountType=auth==="discord"?"discord":(localStorage.getItem("pinkoriSession")?"unchecked":"");document.querySelectorAll("iframe").forEach(function(f){try{f.contentWindow.postMessage({source:"pinkori-theme-bridge",action:"apply-theme",palette:palette,accountType:accountType},"*");}catch(_){}});}
-  window.addEventListener("message",function(e){var d=e.data;if(d&&d.source==="pinkori-device-preferences"&&d.action==="theme"&&d.palette)relay(d.palette);});
+  window.addEventListener("message",function(e){var d=e.data;if(d&&d.source==="pinkori-device-preferences"&&d.action==="theme"&&d.palette){relay(d.palette);return;}if(d&&d.source==="pinkori-avatar"&&d.action==="theme-ready"){var palette=null;try{palette=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");}catch(_){}var auth=localStorage.getItem("pinkoriAuthMethod");var accountType=auth==="discord"?"discord":(localStorage.getItem("pinkoriSession")?"unchecked":"");try{e.source.postMessage({source:"pinkori-theme-bridge",action:"apply-theme",palette:palette,accountType:accountType},"*");}catch(_){}}});
   function restore(){var p=null;try{p=JSON.parse(localStorage.getItem("pinkoriDeviceThemePalette")||"null");}catch(_){}if(p)relay(p);}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",restore);else restore();
   window.addEventListener("load",restore);
