@@ -799,7 +799,6 @@
 
       updateTopThemeBanner(foundTheme);
 
-      const isLight = false; // Light mode is disabled permanently.
       const isFestive = foundTheme && foundTheme.festive;
 
       if (isFestive) {
@@ -808,35 +807,7 @@
         document.body.classList.remove('new-year-active');
       }
 
-      if (isLight && !isFestive) {
-        root.style.setProperty('--bg-primary', '#f2f3f5');
-        root.style.setProperty('--header-bg', '#f2f3f5');
-        root.style.setProperty('--nav-bg', '#f2f3f5');
-        root.style.setProperty('--bg-secondary', '#ffffff');
-        root.style.setProperty('--bg-dropdown', '#ffffff');
-        root.style.setProperty('--bg-pill', '#e3e5e8');
-        root.style.setProperty('--border-color', '#d4d7dc');
-        root.style.setProperty('--border-strong', '#c4c9ce');
-        root.style.setProperty('--text-primary', '#111214');
-        root.style.setProperty('--text-secondary', '#4e5058');
-        root.style.setProperty('--text-muted', '#6d6f78');
-        root.style.setProperty('--card-tint', '#ffffff');
-        root.style.setProperty('--accent-color', foundTheme ? foundTheme.accent : '#111214');
-      } else if (isLight && isFestive) {
-        root.style.setProperty('--bg-primary', 'linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 50%, #ffffff 100%)');
-        root.style.setProperty('--header-bg', 'rgba(224, 242, 254, 0.85)');
-        root.style.setProperty('--nav-bg', 'rgba(240, 249, 255, 0.9)');
-        root.style.setProperty('--bg-secondary', 'rgba(255, 255, 255, 0.9)');
-        root.style.setProperty('--bg-dropdown', '#ffffff');
-        root.style.setProperty('--bg-pill', '#bae6fd');
-        root.style.setProperty('--border-color', '#7dd3fc');
-        root.style.setProperty('--border-strong', '#38bdf8');
-        root.style.setProperty('--text-primary', '#0c2d48');
-        root.style.setProperty('--text-secondary', '#1e4e79');
-        root.style.setProperty('--text-muted', '#3b6e9c');
-        root.style.setProperty('--card-tint', 'rgba(255, 255, 255, 0.88)');
-        root.style.setProperty('--accent-color', '#0284c7');
-      } else {
+      {
         root.style.setProperty('--bg-primary', foundTheme ? foundTheme.bg : '#111214');
         root.style.setProperty('--header-bg', isFestive ? 'rgba(13, 30, 56, 0.85)' : (foundTheme ? foundTheme.bg : '#111214'));
         root.style.setProperty('--nav-bg', isFestive ? 'rgba(10, 22, 42, 0.9)' : (foundTheme ? foundTheme.bg : '#111214'));
