@@ -555,36 +555,10 @@
     <div class="section-title">Mode</div>
     <div class="section-desc">Select an app mode. Your other devices will not be affected.</div>
 
-    <!-- Кастомный раскрывающийся список -->
-    <div class="custom-select-container" id="mode-dropdown">
-      <div class="select-trigger" id="select-trigger" onclick="toggleModeMenu()">
-        <span class="trigger-text" id="selected-mode-text">System</span>
-        <svg class="select-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </div>
-
-      <div class="select-menu" id="select-menu">
-        <div class="select-option selected" data-mode="system" onclick="chooseMode('System', 'system', this)">
-          <span>System</span>
-          <svg class="check-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-
-        <div class="select-option" data-mode="dark" onclick="chooseMode('Dark', 'dark', this)">
-          <span>Dark</span>
-          <svg class="check-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-
-        <div class="select-option" data-mode="light" onclick="chooseMode('Light', 'light', this)">
-          <span>Light</span>
-          <svg class="check-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
+    <div class="custom-select-container mode-locked" id="mode-dropdown" aria-label="App mode">
+      <div class="select-trigger" id="select-trigger" aria-disabled="true">
+        <span class="trigger-text" id="selected-mode-text">Dark</span>
+        <span class="mode-lock-label">Always on</span>
       </div>
     </div>
 
@@ -708,7 +682,7 @@
 
     let selectedThemeName = 'Default';
     let currentCategory = 'dynamic';
-    let currentMode = 'system';
+    let currentMode = 'dark';
 
     function toggleModeMenu() {
       const trigger = document.getElementById('select-trigger');
@@ -718,14 +692,18 @@
     }
 
     function chooseMode(label, mode, optionEl) {
-      currentMode = mode;
-      document.getElementById('selected-mode-text').textContent = label;
+      // PINKORI uses a fixed dark mode. Ignore legacy System/Light selections.
+      currentMode = 'dark';
+      const labelEl = document.getElementById('selected-mode-text');
+      if (labelEl) labelEl.textContent = 'Dark';
       document.querySelectorAll('.select-option').forEach(opt => opt.classList.remove('selected'));
-      optionEl.classList.add('selected');
-
-      document.getElementById('select-trigger').classList.remove('open');
-      document.getElementById('select-menu').classList.remove('open');
-
+      const darkOption = document.querySelector('.select-option[data-mode="dark"]');
+      if (darkOption) darkOption.classList.add('selected');
+      const trigger = document.getElementById('select-trigger');
+      const menu = document.getElementById('select-menu');
+      if (trigger) trigger.classList.remove('open');
+      if (menu) menu.classList.remove('open');
+      try { localStorage.setItem('pinkoriDeviceMode', 'dark'); } catch (_) {}
       applyCurrentVisuals();
     }
 
@@ -821,7 +799,7 @@
 
       updateTopThemeBanner(foundTheme);
 
-      const isLight = currentMode === 'light';
+      const isLight = false; // Light mode is disabled permanently.
       const isFestive = foundTheme && foundTheme.festive;
 
       if (isFestive) {
@@ -1001,9 +979,9 @@
   };
   function restorePreferences(){
     try{
-      const savedMode=localStorage.getItem("pinkoriDeviceMode")||"system";
+      const savedMode="dark"; // Ignore legacy System/Light preferences.
       const modeOption=document.querySelector('.select-option[data-mode="'+savedMode+'"]');
-      if(modeOption) window.chooseMode(savedMode[0].toUpperCase()+savedMode.slice(1),savedMode,modeOption);
+      window.chooseMode("Dark","dark",modeOption);
       const savedTheme=localStorage.getItem("pinkoriDeviceTheme")||"Default";
       if(savedTheme!=="Default"){
         const theme=Object.values(themesData||{}).flat().find(item=>item.name===savedTheme);
