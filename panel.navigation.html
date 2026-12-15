@@ -25,4 +25,14 @@ html body .phone{margin-left:80px!important;width:calc(100% - 80px)!important;ma
 
 /* The rail replaces the legacy bottom navigation on web. */
 html body #pinkoriGlobalBottomNav{display:none!important;visibility:hidden!important;pointer-events:none!important;height:0!important;min-height:0!important;overflow:hidden!important}
+
+/* Isolate inline rail icons from the application's global SVG/circle rules. */
+#pinkoriNavigationRail svg,
+#pinkoriNavigationRail button svg{box-sizing:content-box!important;overflow:visible!important;fill:none!important;stroke:currentColor!important}
+#pinkoriNavigationRail svg path,
+#pinkoriNavigationRail svg line,
+#pinkoriNavigationRail svg polyline{display:initial!important;fill:none!important;stroke:currentColor!important;stroke-width:2.1!important;stroke-linecap:round!important;stroke-linejoin:round!important;vector-effect:non-scaling-stroke!important}
+#pinkoriNavigationRail svg rect{display:initial!important;fill:currentColor!important;stroke:currentColor!important;stroke-width:1!important}
+#pinkoriNavigationRail svg circle{display:initial!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;flex:none!important;fill:currentColor!important;stroke:currentColor!important;stroke-width:1.8!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important}
+#pinkoriNavigationRail [data-rail-page="home"] svg .home-shape{fill:currentColor!important;stroke:none!important}
 </style>
