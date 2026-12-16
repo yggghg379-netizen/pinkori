@@ -375,23 +375,6 @@
       box-shadow: 0 4px 16px rgba(56, 189, 248, 0.16);
     }
 
-    /* New Year transparent glass theme */
-    body.new-year-glass .current-theme-card,
-    body.new-year-glass .theme-card,
-    body.new-year-glass .tab-pill,
-    body.new-year-glass .settings-card,
-    body.new-year-glass .category-card,
-    body.new-year-glass .select-menu,
-    body.new-year-glass .select-trigger {
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-    body.new-year-glass .current-theme-card,
-    body.new-year-glass .theme-card:not(.festive-card) {
-      background-color: rgba(18, 41, 71, 0.38);
-      border-color: rgba(186, 230, 253, 0.22);
-    }
-
     .theme-card.festive-card.selected {
       border: 1.5px solid #ffd166;
       box-shadow: 0 0 18px rgba(255, 209, 102, 0.35), inset 0 0 12px rgba(125, 211, 252, 0.25);
@@ -694,43 +677,6 @@
       ],
       special: [
         newYearThemeObj,
-        {
-          name: 'New Year Blue',
-          color: '#3b82f6',
-          festive: true,
-          snow: true,
-          bg: 'radial-gradient(circle at 50% 0%, #1e5aa8 0%, #102e5c 52%, #071a36 100%)',
-          card: 'rgba(18, 58, 112, 0.88)',
-          header: 'rgba(15, 45, 91, 0.92)',
-          nav: 'rgba(7, 25, 56, 0.96)',
-          dropdown: 'rgba(13, 42, 84, 0.97)',
-          pill: 'rgba(59, 130, 246, 0.32)',
-          border: 'rgba(96, 165, 250, 0.34)',
-          borderStrong: 'rgba(147, 197, 253, 0.68)',
-          text: '#ffffff',
-          textSecondary: '#dbeafe',
-          textMuted: '#93c5fd',
-          accent: '#60a5fa'
-        },
-        {
-          name: 'New Year Transparent',
-          color: '#7dd3fc',
-          festive: true,
-          transparent: true,
-          snow: true,
-          bg: 'radial-gradient(circle at 50% 0%, #17375e 0%, #0c1b33 55%, #09111e 100%)',
-          card: 'rgba(18, 41, 71, 0.38)',
-          header: 'rgba(13, 30, 56, 0.34)',
-          nav: 'rgba(10, 22, 42, 0.38)',
-          dropdown: 'rgba(19, 40, 71, 0.48)',
-          pill: 'rgba(125, 211, 252, 0.18)',
-          border: 'rgba(186, 230, 253, 0.22)',
-          borderStrong: 'rgba(186, 230, 253, 0.42)',
-          text: '#ffffff',
-          textSecondary: '#dbeafe',
-          textMuted: '#bae6fd',
-          accent: '#7dd3fc'
-        },
         { name: 'Midnight Gold', color: '#9c7c28', bg: '#19160e', card: '#262115', accent: '#fbbf24' },
         { name: 'Crimson Night', color: '#7a1c24', bg: '#1a0f10', card: '#291618', accent: '#fb7185' },
         { name: 'Cyber Neon', color: '#1a7a78', bg: '#0e1919', card: '#152626', accent: '#2dd4bf' }
@@ -866,17 +812,16 @@
 
       {
         root.style.setProperty('--bg-primary', foundTheme ? foundTheme.bg : '#111214');
-        root.style.setProperty('--header-bg', foundTheme && foundTheme.header ? foundTheme.header : (isFestive ? 'rgba(13, 30, 56, 0.85)' : (foundTheme ? foundTheme.bg : '#111214')));
-        root.style.setProperty('--nav-bg', foundTheme && foundTheme.nav ? foundTheme.nav : (isFestive ? 'rgba(10, 22, 42, 0.9)' : (foundTheme ? foundTheme.bg : '#111214')));
+        root.style.setProperty('--header-bg', isFestive ? 'rgba(13, 30, 56, 0.85)' : (foundTheme ? foundTheme.bg : '#111214'));
+        root.style.setProperty('--nav-bg', isFestive ? 'rgba(10, 22, 42, 0.9)' : (foundTheme ? foundTheme.bg : '#111214'));
         root.style.setProperty('--bg-secondary', foundTheme ? foundTheme.card : '#16171a');
-        root.style.setProperty('--bg-dropdown', foundTheme && foundTheme.dropdown ? foundTheme.dropdown : (isFestive ? '#132847' : '#232529'));
-        root.style.setProperty('--bg-pill', foundTheme && foundTheme.pill ? foundTheme.pill : (isFestive ? 'rgba(30, 64, 110, 0.65)' : '#26282c'));
-        root.style.setProperty('--border-color', foundTheme && foundTheme.border ? foundTheme.border : (isFestive ? 'rgba(125, 211, 252, 0.25)' : '#2b2d31'));
+        root.style.setProperty('--bg-dropdown', isFestive ? '#132847' : '#232529');
+        root.style.setProperty('--bg-pill', isFestive ? 'rgba(30, 64, 110, 0.65)' : '#26282c');
+        root.style.setProperty('--border-color', isFestive ? 'rgba(125, 211, 252, 0.25)' : '#2b2d31');
         root.style.setProperty('--border-strong', (foundTheme && foundTheme.borderStrong) ? foundTheme.borderStrong : '#383a3f');
-        root.style.setProperty('--text-primary', foundTheme && foundTheme.text ? foundTheme.text : '#ffffff');
-        root.style.setProperty('--text-secondary', foundTheme && foundTheme.textSecondary ? foundTheme.textSecondary : (isFestive ? '#bae6fd' : '#b5bac1'));
-        root.style.setProperty('--text-muted', foundTheme && foundTheme.textMuted ? foundTheme.textMuted : (isFestive ? '#7dd3fc' : '#8e9297'));
-        document.body.classList.toggle('new-year-glass', !!(foundTheme && foundTheme.transparent));
+        root.style.setProperty('--text-primary', '#ffffff');
+        root.style.setProperty('--text-secondary', isFestive ? '#bae6fd' : '#b5bac1');
+        root.style.setProperty('--text-muted', isFestive ? '#7dd3fc' : '#8e9297');
         root.style.setProperty('--card-tint', foundTheme ? foundTheme.card : '#16171a');
         root.style.setProperty('--accent-color', foundTheme ? foundTheme.accent : '#ffffff');
       }
