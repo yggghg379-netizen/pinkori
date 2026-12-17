@@ -1496,7 +1496,7 @@
 
   function openFriendProfile(friend) {
     var id = friendIdOf(friend);
-    if (!id || id === normalizeId(currentUser && currentUser.id)) return;
+    if (!id) return;
     var params = new URLSearchParams();
     params.set('userId', id);
     params.set('discordId', id);
