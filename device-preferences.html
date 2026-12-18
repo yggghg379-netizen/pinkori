@@ -1019,10 +1019,21 @@
     syncThemeDirectly();
     return result;
   };
+  function saveSelectedMode(mode){
+    const value=String(mode||"dark");
+    try{localStorage.setItem("pinkoriDeviceMode",value);}catch(_){}
+    try{if(embedded&&window.parent&&window.parent!==window)window.parent.localStorage.setItem("pinkoriDeviceMode",value);}catch(_){}
+    try{if(window.top&&window.top!==window&&window.top!==window.parent)window.top.localStorage.setItem("pinkoriDeviceMode",value);}catch(_){}
+  }
+  function readSelectedMode(){
+    try{if(embedded&&window.parent&&window.parent!==window){const value=window.parent.localStorage.getItem("pinkoriDeviceMode");if(value==="light"||value==="dark")return value;}}catch(_){}
+    try{const value=localStorage.getItem("pinkoriDeviceMode");if(value==="light"||value==="dark")return value;}catch(_){}
+    return "dark";
+  }
   const originalChooseMode = window.chooseMode;
   window.chooseMode = function(label,mode,element){
     const result = originalChooseMode.call(this,label,mode,element);
-    try{localStorage.setItem("pinkoriDeviceMode",mode);}catch(_){}
+    saveSelectedMode(mode);
     syncThemeDirectly();
     return result;
   };
@@ -1061,8 +1072,9 @@
       {
         try{
           const savedTheme=readSelectedTheme();
-          const modeOption=document.querySelector('.select-option[data-mode="dark"]');
-          window.chooseMode("Dark","dark",modeOption);
+          const savedMode=readSelectedMode();
+          const modeOption=document.querySelector('.select-option[data-mode="'+savedMode+'"]');
+          window.chooseMode(savedMode==="light"?"Light":"Dark",savedMode,modeOption);
           if(savedTheme!=="Default"){
             const theme=Object.values(themesData||{}).flat().find(item=>item.name===savedTheme);
             if(theme){
