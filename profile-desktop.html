@@ -1082,6 +1082,12 @@
     return !!(currentId && profileOwnerId && currentId === profileOwnerId);
   }
 
+  function formatProfileCount(value) {
+    var number = Number(value);
+    if (!Number.isFinite(number)) return String(value == null ? 0 : value);
+    return new Intl.NumberFormat("en-US", { notation: "compact", compactDisplay: "short", maximumFractionDigits: 1 }).format(number);
+  }
+
   function readCount(field) {
     var raw = query.get(field);
     if (raw === null) raw = safeGetStorage(storagePrefix + field);
@@ -1107,7 +1113,7 @@
       elements.mainBio.textContent = profileData.bio;
       elements.mainBio.classList.toggle('hidden', !profileData.bio.trim());
     }
-    setText(elements.mainFollowersCount, profileData.followers + ' Followers');
+    setText(elements.mainFollowersCount, formatProfileCount(profileData.followers) + ' Followers');
   }
 
   function createActionButton(id, label, handler) {
@@ -1608,10 +1614,10 @@
 
   function setFriendsHeader(count) {
     if (elements.friendsHeader && elements.friendsHeader.firstChild) {
-      elements.friendsHeader.firstChild.nodeValue = 'Friends (' + count + ')';
+      elements.friendsHeader.firstChild.nodeValue = 'Friends (' + formatProfileCount(count) + ')';
     }
     if (elements.mainFriendsCount) {
-      elements.mainFriendsCount.textContent = count + ' Friends';
+      elements.mainFriendsCount.textContent = formatProfileCount(count) + ' Friends';
       elements.mainFriendsCount.style.cursor = 'pointer';
       elements.mainFriendsCount.setAttribute('role', 'button');
       elements.mainFriendsCount.setAttribute('tabindex', '0');
