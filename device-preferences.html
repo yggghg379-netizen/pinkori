@@ -903,38 +903,8 @@
   "use strict";
   const embedded = window.parent !== window;
   const parentOrigin = location.origin;
-  const hiddenParentNavs = [];
-  function hideDuplicateParentHomeNav(){
-    if(!embedded || hiddenParentNavs.length) return;
-    let ancestor = window.parent;
-    while(ancestor && ancestor !== window){
-      try{
-        const navs = ancestor.document.querySelectorAll(".bottom-nav, #bottomNav, .bottom-navigation, .main-bottom-nav");
-        navs.forEach(nav=>{
-          if(nav.closest("#devicePreferencesScreen, #device-preferences-screen")) return;
-          hiddenParentNavs.push({
-            element:nav,
-            display:nav.style.getPropertyValue("display"),
-            priority:nav.style.getPropertyPriority("display")
-          });
-          nav.style.setProperty("display","none","important");
-        });
-        if(ancestor === ancestor.parent) break;
-        ancestor = ancestor.parent;
-      }catch(_){ break; }
-    }
-  }
-  function restoreParentHomeNav(){
-    hiddenParentNavs.splice(0).forEach(item=>{
-      if(item.display) item.element.style.setProperty("display",item.display,item.priority);
-      else item.element.style.removeProperty("display");
-    });
-  }
-  hideDuplicateParentHomeNav();
-  window.addEventListener("pagehide", restoreParentHomeNav);
   function notifyParent(data){
     if(!embedded)return;
-    if(data && (data.action === "back" || data.action === "navigate")) restoreParentHomeNav();
     window.parent.postMessage(Object.assign({source:"pinkori-device-preferences"},data),"*");
   }
   function syncThemeDirectly(){
@@ -978,6 +948,11 @@
       card.style.cursor="pointer";
     });
   }
+
+  const navStyle=document.createElement("style");
+  navStyle.id="pinkori-device-preferences-visible-nav";
+  navStyle.textContent=".bottom-nav{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:100!important}.bottom-nav .nav-item{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}";
+  document.head.appendChild(navStyle);
 
   const originalSwitchCategory = window.switchCategory;
   window.switchCategory = function(category,button){
