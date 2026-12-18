@@ -305,6 +305,13 @@
       background-color: var(--p-border-strong);
     }
 
+    .btn-delete-friend {
+      background: rgba(255, 75, 92, .13);
+      color: #ff7b86;
+      border: 1px solid rgba(255, 92, 105, .38);
+    }
+    .btn-delete-friend:active { background: rgba(255, 75, 92, .24); }
+
     /* Общие стили секций */
     .section {
       margin-bottom: 26px;
@@ -1012,6 +1019,7 @@
   var profileData = null;
   var isOwnProfile = false;
   var friendRelationshipButton = null;
+  var friendDeleteButton = null;
   var friendRelationshipState = 'unknown';
   var friendRequestBusy = false;
   var friendStatusReceivedFromParent = false;
@@ -1136,6 +1144,7 @@
     if (!container) return;
     container.replaceChildren();
     friendRelationshipButton = null;
+    friendDeleteButton = null;
     if (profileState.isLoading || !profileState.data || !currentUser || !currentUser.id || !targetProfileLoaded) return;
 
     if (isOwnProfile) {
@@ -1157,6 +1166,10 @@
     friendRelationshipButton.setAttribute('aria-disabled', 'true');
     friendRelationshipButton.title = 'Checking friendship status';
     container.appendChild(friendRelationshipButton);
+    friendDeleteButton = createActionButton('deleteFriendButton', 'Delete Friend', handleDeleteFriend);
+    friendDeleteButton.classList.add('btn-delete-friend');
+    friendDeleteButton.hidden = true;
+    container.appendChild(friendDeleteButton);
     if (friendRelationshipState === 'unknown') {
       friendRelationshipButton.disabled = true;
       setFriendButtonLabel(friendRelationshipButton, 'Checking...', '');
@@ -1177,17 +1190,36 @@
     if (status === 'friend' || status === 'accepted' || status === 'already_friends') {
       setFriendButtonLabel(friendRelationshipButton, 'Your Friends', 'friends');
       friendRelationshipButton.disabled = true;
+      if (friendDeleteButton) friendDeleteButton.hidden = false;
     } else if (status === 'pending' || status === 'outgoing_pending' || status === 'request_sent') {
+      if (friendDeleteButton) friendDeleteButton.hidden = true;
       friendRelationshipButton.textContent = 'Request Sent';
       friendRelationshipButton.disabled = true;
     } else if (status === 'incoming_pending' || status === 'request_received') {
+      if (friendDeleteButton) friendDeleteButton.hidden = true;
       friendRelationshipButton.textContent = 'Accept Request';
     } else if (status === 'error') {
+      if (friendDeleteButton) friendDeleteButton.hidden = true;
       setFriendButtonLabel(friendRelationshipButton, 'Add Friend', 'add');
     } else {
+      if (friendDeleteButton) friendDeleteButton.hidden = true;
       setFriendButtonLabel(friendRelationshipButton, 'Add Friend', 'add');
     }
     friendRelationshipButton.setAttribute('aria-disabled', friendRelationshipButton.disabled ? 'true' : 'false');
+  }
+
+  function handleDeleteFriend() {
+    if (!friendDeleteButton || friendDeleteButton.disabled || friendRelationshipState !== 'already_friends' &&
+        friendRelationshipState !== 'friend' && friendRelationshipState !== 'accepted' ||
+        !currentUser || !currentUser.id || !profileOwnerId || isOwnProfile) return;
+    friendDeleteButton.disabled = true;
+    friendDeleteButton.textContent = 'Deleting...';
+    var sent = postToParent({ type: 'pinkori-profile-remove-friend', discordId: profileOwnerId, userId: profileOwnerId });
+    if (!sent) {
+      friendDeleteButton.disabled = false;
+      friendDeleteButton.textContent = 'Delete Friend';
+      friendDeleteButton.title = 'Unable to contact the PINKORI client.';
+    }
   }
 
   function handleFriendAction() {
