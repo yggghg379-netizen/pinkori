@@ -903,34 +903,35 @@
   "use strict";
   const embedded = window.parent !== window;
   const parentOrigin = location.origin;
-  let parentHomeNav = null;
-  let parentHomeNavDisplay = "";
+  const hiddenParentNavs = [];
   function hideDuplicateParentHomeNav(){
-    if(!embedded || parentHomeNav) return;
-    try{
-      parentHomeNav = window.parent.document.querySelector(".bottom-nav");
-      if(parentHomeNav){
-        parentHomeNavDisplay = parentHomeNav.style.display;
-        parentHomeNav.style.display = "none";
-      }
-    }catch(_){}
+    if(!embedded || hiddenParentNavs.length) return;
+    let ancestor = window.parent;
+    while(ancestor && ancestor !== window){
+      try{
+        const navs = ancestor.document.querySelectorAll(".bottom-nav, #bottomNav, .bottom-navigation, .main-bottom-nav");
+        navs.forEach(nav=>{
+          if(nav.closest("#devicePreferencesScreen, #device-preferences-screen")) return;
+          hiddenParentNavs.push({
+            element:nav,
+            display:nav.style.getPropertyValue("display"),
+            priority:nav.style.getPropertyPriority("display")
+          });
+          nav.style.setProperty("display","none","important");
+        });
+        if(ancestor === ancestor.parent) break;
+        ancestor = ancestor.parent;
+      }catch(_){ break; }
+    }
   }
   function restoreParentHomeNav(){
-    if(!parentHomeNav) return;
-    parentHomeNav.style.display = parentHomeNavDisplay;
-    parentHomeNav = null;
+    hiddenParentNavs.splice(0).forEach(item=>{
+      if(item.display) item.element.style.setProperty("display",item.display,item.priority);
+      else item.element.style.removeProperty("display");
+    });
   }
   hideDuplicateParentHomeNav();
   window.addEventListener("pagehide", restoreParentHomeNav);
-  let emailVerified = false;
-  let emailStatusLoaded = false;
-  const notice = document.createElement("div");
-  notice.id = "email-verification-required";
-  notice.textContent = "Verify your email in Settings → Account Info to unlock Exclusive themes.";
-  notice.style.cssText = "display:none;margin:-4px 0 14px;padding:10px 12px;border:1px solid #383a3f;border-radius:8px;background:#1b1c20;color:#b5bac1;font-size:12.5px;line-height:1.45";
-  const exclusiveHeader = document.querySelector(".exclusive-header");
-  if (exclusiveHeader) exclusiveHeader.insertAdjacentElement("afterend", notice);
-
   function notifyParent(data){
     if(!embedded)return;
     if(data && (data.action === "back" || data.action === "navigate")) restoreParentHomeNav();
