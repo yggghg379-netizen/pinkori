@@ -985,17 +985,47 @@
     return originalSwitchCategory.call(this,category,button);
   };
   function saveSelectedTheme(name){
-    try{localStorage.setItem("pinkoriDeviceTheme",name);}catch(_){}
-    try{if(embedded && window.parent && window.parent!==window) window.parent.localStorage.setItem("pinkoriDeviceTheme",name);}catch(_){}
-  }
-  function readSelectedTheme(){
+    const value = String(name || "Default");
+    const stamp = String(Date.now());
+    try{
+      localStorage.setItem("pinkoriDeviceTheme", value);
+      localStorage.setItem("pinkoriDeviceThemeUpdatedAt", stamp);
+    }catch(_){}
     try{
       if(embedded && window.parent && window.parent!==window){
-        const parentTheme=window.parent.localStorage.getItem("pinkoriDeviceTheme");
-        if(parentTheme) return parentTheme;
+        window.parent.localStorage.setItem("pinkoriDeviceTheme", value);
+        window.parent.localStorage.setItem("pinkoriDeviceThemeUpdatedAt", stamp);
       }
     }catch(_){}
-    try{return localStorage.getItem("pinkoriDeviceTheme")||"Default";}catch(_){return "Default";}
+    try{
+      if(window.top && window.top!==window && window.top!==window.parent){
+        window.top.localStorage.setItem("pinkoriDeviceTheme", value);
+        window.top.localStorage.setItem("pinkoriDeviceThemeUpdatedAt", stamp);
+      }
+    }catch(_){}
+  }
+  function readSelectedTheme(){
+    const candidates = [];
+    try{
+      if(window.top && window.top!==window) candidates.push({
+        name:window.top.localStorage.getItem("pinkoriDeviceTheme"),
+        stamp:Number(window.top.localStorage.getItem("pinkoriDeviceThemeUpdatedAt")||0)
+      });
+    }catch(_){}
+    try{
+      if(embedded && window.parent && window.parent!==window) candidates.push({
+        name:window.parent.localStorage.getItem("pinkoriDeviceTheme"),
+        stamp:Number(window.parent.localStorage.getItem("pinkoriDeviceThemeUpdatedAt")||0)
+      });
+    }catch(_){}
+    try{
+      candidates.push({
+        name:localStorage.getItem("pinkoriDeviceTheme"),
+        stamp:Number(localStorage.getItem("pinkoriDeviceThemeUpdatedAt")||0)
+      });
+    }catch(_){}
+    candidates.sort((a,b)=>b.stamp-a.stamp);
+    return (candidates.find(item=>item.name)?.name) || "Default";
   }
   const originalSelectTheme = window.selectTheme;
   window.selectTheme = function(element,name){
@@ -1064,8 +1094,10 @@
               const category=Object.keys(themesData).find(key=>themesData[key].some(item=>item.name===savedTheme))||"dynamic";
               const tab=document.querySelector('.tab-pill[onclick*="'+category+'"]');
               if(tab) window.switchCategory(category,tab);
-              const card=[...document.querySelectorAll("#themes-grid .theme-card")].find(item=>item.textContent.includes(savedTheme));
-              if(card) window.selectTheme(card,savedTheme);
+              selectedThemeName=savedTheme;
+              window.renderThemes(category);
+              applyCurrentVisuals();
+              syncThemeDirectly();
             }else{
               saveSelectedTheme("Default");
               selectedThemeName="Default";
@@ -1073,7 +1105,9 @@
             }
           }else{
             selectedThemeName="Default";
+            window.renderThemes("dynamic");
             applyCurrentVisuals();
+            syncThemeDirectly();
           }
         }catch(_){}
       }
