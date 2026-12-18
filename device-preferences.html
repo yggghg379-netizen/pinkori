@@ -903,6 +903,25 @@
   "use strict";
   const embedded = window.parent !== window;
   const parentOrigin = location.origin;
+  let parentHomeNav = null;
+  let parentHomeNavDisplay = "";
+  function hideDuplicateParentHomeNav(){
+    if(!embedded || parentHomeNav) return;
+    try{
+      parentHomeNav = window.parent.document.querySelector(".bottom-nav");
+      if(parentHomeNav){
+        parentHomeNavDisplay = parentHomeNav.style.display;
+        parentHomeNav.style.display = "none";
+      }
+    }catch(_){}
+  }
+  function restoreParentHomeNav(){
+    if(!parentHomeNav) return;
+    parentHomeNav.style.display = parentHomeNavDisplay;
+    parentHomeNav = null;
+  }
+  hideDuplicateParentHomeNav();
+  window.addEventListener("pagehide", restoreParentHomeNav);
   let emailVerified = false;
   let emailStatusLoaded = false;
   const notice = document.createElement("div");
@@ -914,6 +933,7 @@
 
   function notifyParent(data){
     if(!embedded)return;
+    if(data && (data.action === "back" || data.action === "navigate")) restoreParentHomeNav();
     window.parent.postMessage(Object.assign({source:"pinkori-device-preferences"},data),"*");
   }
   function syncThemeDirectly(){
