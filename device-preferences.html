@@ -984,11 +984,24 @@
     if(!requireVerifiedEmail()) return;
     return originalSwitchCategory.call(this,category,button);
   };
+  function saveSelectedTheme(name){
+    try{localStorage.setItem("pinkoriDeviceTheme",name);}catch(_){}
+    try{if(embedded && window.parent && window.parent!==window) window.parent.localStorage.setItem("pinkoriDeviceTheme",name);}catch(_){}
+  }
+  function readSelectedTheme(){
+    try{
+      if(embedded && window.parent && window.parent!==window){
+        const parentTheme=window.parent.localStorage.getItem("pinkoriDeviceTheme");
+        if(parentTheme) return parentTheme;
+      }
+    }catch(_){}
+    try{return localStorage.getItem("pinkoriDeviceTheme")||"Default";}catch(_){return "Default";}
+  }
   const originalSelectTheme = window.selectTheme;
   window.selectTheme = function(element,name){
     if(!requireVerifiedEmail()) return;
     const result = originalSelectTheme.call(this,element,name);
-    try{localStorage.setItem("pinkoriDeviceTheme",name);}catch(_){}
+    saveSelectedTheme(name);
     syncThemeDirectly();
     if(name === "New Year Magic" && window.parent !== window && window.parent.parent && typeof window.parent.parent.pinkoriStartNewYearMusic === "function") window.parent.parent.pinkoriStartNewYearMusic();
     return result;
@@ -997,7 +1010,7 @@
   window.resetToDefault = function(){
     if(!requireVerifiedEmail()) return;
     const result = originalResetToDefault.call(this);
-    try{localStorage.setItem("pinkoriDeviceTheme","Default");}catch(_){}
+    saveSelectedTheme("Default");
     syncThemeDirectly();
     return result;
   };
@@ -1039,9 +1052,8 @@
       updateThemeAccess();
       {
         try{
-          const savedTheme=localStorage.getItem("pinkoriDeviceTheme")||"Default";
-          const savedMode="dark"; // Ignore legacy System/Light preferences.
-          const modeOption=document.querySelector('.select-option[data-mode="'+savedMode+'"]');
+          const savedTheme=readSelectedTheme();
+          const modeOption=document.querySelector('.select-option[data-mode="dark"]');
           window.chooseMode("Dark","dark",modeOption);
           if(savedTheme!=="Default"){
             const theme=Object.values(themesData||{}).flat().find(item=>item.name===savedTheme);
@@ -1051,7 +1063,14 @@
               if(tab) window.switchCategory(category,tab);
               const card=[...document.querySelectorAll("#themes-grid .theme-card")].find(item=>item.textContent.includes(savedTheme));
               if(card) window.selectTheme(card,savedTheme);
+            }else{
+              saveSelectedTheme("Default");
+              selectedThemeName="Default";
+              applyCurrentVisuals();
             }
+          }else{
+            selectedThemeName="Default";
+            applyCurrentVisuals();
           }
         }catch(_){}
       }
