@@ -951,7 +951,7 @@
 
   const navStyle=document.createElement("style");
   navStyle.id="pinkori-device-preferences-visible-nav";
-  navStyle.textContent=".bottom-nav{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:100!important}.bottom-nav .nav-item{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}";
+  navStyle.textContent=embedded?".bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}":".bottom-nav{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:100!important}.bottom-nav .nav-item{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}";
   document.head.appendChild(navStyle);
 
   const originalSwitchCategory = window.switchCategory;
