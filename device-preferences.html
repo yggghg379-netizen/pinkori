@@ -695,18 +695,19 @@
     }
 
     function chooseMode(label, mode, optionEl) {
-      // PINKORI uses a fixed dark mode. Ignore legacy System/Light selections.
-      currentMode = 'dark';
+      currentMode = mode === 'light' ? 'light' : 'dark';
       const labelEl = document.getElementById('selected-mode-text');
-      if (labelEl) labelEl.textContent = 'Dark';
-      document.querySelectorAll('.select-option').forEach(opt => opt.classList.remove('selected'));
-      const darkOption = document.querySelector('.select-option[data-mode="dark"]');
-      if (darkOption) darkOption.classList.add('selected');
+      if (labelEl) labelEl.textContent = currentMode === 'light' ? 'Light' : 'Dark';
+      document.querySelectorAll('.select-option').forEach(opt => {
+        const selected = opt.dataset.mode === currentMode;
+        opt.classList.toggle('selected', selected);
+        opt.setAttribute('aria-selected', String(selected));
+      });
       const trigger = document.getElementById('select-trigger');
       const menu = document.getElementById('select-menu');
       if (trigger) trigger.classList.remove('open');
       if (menu) menu.classList.remove('open');
-      try { localStorage.setItem('pinkoriDeviceMode', 'dark'); } catch (_) {}
+      try { localStorage.setItem('pinkoriDeviceMode', currentMode); } catch (_) {}
       applyCurrentVisuals();
     }
 
@@ -850,6 +851,23 @@
           }
         }, "*");
       }
+
+      if (currentMode === 'light' && !foundTheme) {
+        root.style.setProperty('--bg-primary', '#f4f5f7');
+        root.style.setProperty('--header-bg', '#ffffff');
+        root.style.setProperty('--nav-bg', '#ffffff');
+        root.style.setProperty('--bg-secondary', '#ffffff');
+        root.style.setProperty('--bg-dropdown', '#ffffff');
+        root.style.setProperty('--bg-pill', '#e9ebef');
+        root.style.setProperty('--border-color', '#dfe1e5');
+        root.style.setProperty('--border-strong', '#cfd3d9');
+        root.style.setProperty('--text-primary', '#111214');
+        root.style.setProperty('--text-secondary', '#5f6368');
+        root.style.setProperty('--text-muted', '#777d85');
+        root.style.setProperty('--card-tint', '#ffffff');
+        root.style.setProperty('--accent-color', '#3366ff');
+      }
+      document.body.classList.toggle('light-mode', currentMode === 'light' && !foundTheme);
 
       if (foundTheme && foundTheme.snow) {
         snowContainer.classList.add('active');
