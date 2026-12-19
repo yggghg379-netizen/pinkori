@@ -1126,5 +1126,54 @@
 })();
 </script>
 
+
+<style id="pinkori-device-preferences-desktop">
+@media (min-width: 1024px) {
+  .content {
+    width: 100%;
+    min-width: 0;
+    padding: 28px clamp(28px, 3vw, 64px) 48px;
+  }
+  .themes-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .theme-card {
+    min-width: 0;
+    min-height: 88px;
+  }
+  .category-tabs {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .section-title {
+    font-size: 20px;
+  }
+  .section-desc {
+    max-width: 900px;
+    font-size: 14px;
+  }
+  .select-option,
+  .tab-pill,
+  .theme-card,
+  button {
+    transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .theme-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-color);
+    box-shadow: 0 8px 22px rgba(0,0,0,.16);
+  }
+  .tab-pill:hover,
+  .select-option:hover,
+  button:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
+}
+@media (min-width: 681px) and (max-width: 1023px) {
+  .content { padding: 24px 28px 88px; }
+  .themes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+}
+</style>
 </body>
 </html>
